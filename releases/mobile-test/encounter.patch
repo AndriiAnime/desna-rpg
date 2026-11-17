@@ -1,0 +1,1022 @@
+--- /dev/null
++++ b/src/mobile-encounter.css
+@@ -0,0 +1,358 @@
++/* The test uses the same scene, text and battle commands in both readings. */
++html[data-mobile-test] .player-mode .workshop-header {
++  top: max(8px, env(safe-area-inset-top));
++  right: max(10px, env(safe-area-inset-right));
++}
++html[data-mobile-test] .workshop-header-actions button {
++  min-width: 44px;
++  min-height: 44px;
++  padding: 6px 9px;
++}
++html[data-mobile-test] .demo-battle-v2 :is(.back-choice, .battle-choice, .battle-charm-toggle),
++html[data-mobile-test] .dialogue-advance {
++  min-height: 44px;
++}
++html[data-mobile-test] .encounter-speaker-portrait { display: none; }
++html[data-mobile-test] .player-mode .scene-stage > .stage-location {
++  left: max(16px, env(safe-area-inset-left));
++  right: calc(max(10px, env(safe-area-inset-right)) + 106px);
++  top: max(16px, env(safe-area-inset-top));
++  align-items: start;
++}
++
++@media (orientation: portrait) and (max-width: 700px) {
++  html[data-mobile-test]:not([data-view="classic"]) .scene-stage {
++    --encounter-text-size: clamp(16px, 4.5vw, 19px);
++    --encounter-text-leading: 1.45;
++    --encounter-line-space: calc(var(--encounter-text-size) * var(--encounter-text-leading) * 5);
++    --encounter-hud-space: calc(max(8px, env(safe-area-inset-top)) + 100px);
++    /* The controls replace the dialogue on the same edge of the clearing. */
++    --encounter-panel-height: calc(99px + var(--encounter-line-space) + max(7px, env(safe-area-inset-bottom)));
++  }
++  html[data-mobile-test] .player-mode .scene-stage {
++    width: 100%;
++    height: 100dvh;
++    min-height: 0;
++    aspect-ratio: auto;
++    top: 0;
++    transform: none;
++  }
++  html[data-mobile-test] .demo-battle-v2 .demo-commands:not(.demo-commands--outcome) {
++    padding-bottom: max(14px, env(safe-area-inset-bottom));
++    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
++  }
++  html[data-mobile-test] .demo-battle-v2 .demo-commands--outcome {
++    padding-bottom: env(safe-area-inset-bottom);
++  }
++
++  .manivets-dialogue.scene-stage {
++    display: grid;
++    grid-template-rows: minmax(0, 1fr) auto;
++    background: #0e1713;
++  }
++  .manivets-dialogue > .scene-visual {
++    position: relative;
++    grid-row: 1;
++    overflow: hidden;
++    isolation: isolate;
++  }
++  .manivets-dialogue .scene-backdrop {
++    background-position: 52% 65%;
++    filter: brightness(.72) saturate(.72);
++    transform: none;
++  }
++  .manivets-dialogue .scene-backdrop::after,
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-battle-background::after {
++    content: '';
++    position: absolute;
++    inset: 0;
++    background: linear-gradient(180deg, #07110f8c, transparent 28%, transparent 71%, #06100c77);
++  }
++  html[data-mobile-test] .player-mode .manivets-dialogue > .stage-location {
++    display: grid;
++    justify-content: start;
++    gap: 4px;
++    font-size: 9px;
++    color: #e0e6d4;
++    text-shadow: 0 1px 4px #050c09;
++  }
++  html[data-mobile-test] .player-mode .manivets-dialogue > .stage-location span:last-child {
++    text-align: left;
++    font: 20px/1.1 Georgia, serif;
++    text-transform: none;
++    letter-spacing: .01em;
++  }
++  .manivets-dialogue .scene-art { container-type: size; }
++  .manivets-dialogue [data-visual="manivets-arena"] .arena-dialogue-hero,
++  .manivets-dialogue [data-visual="manivets-arena"] .arena-dialogue-minion {
++    top: auto;
++    right: auto;
++    bottom: 14%;
++    width: auto;
++    max-width: none;
++    transform: translateX(-50%);
++    filter: drop-shadow(0 5px 3px #07110e88);
++  }
++  .manivets-dialogue [data-visual="manivets-arena"] .arena-dialogue-hero {
++    left: 22%;
++    height: min(64cqw, 68%, calc(86% - var(--encounter-hud-space)));
++  }
++  .manivets-dialogue [data-visual="manivets-arena"][data-speaker="manivets"] .arena-dialogue-hero {
++    filter: brightness(.84) drop-shadow(0 5px 3px #07110e88);
++  }
++  .manivets-dialogue [data-visual="manivets-arena"] .arena-dialogue-minion {
++    left: 68.5%;
++    height: min(65cqw, 70%, calc(86% - var(--encounter-hud-space)));
++  }
++  .manivets-dialogue:is([data-beat="manivets-lore"], [data-beat="manivets-reply"]) .arena-dialogue-hero {
++    visibility: hidden;
++  }
++  .manivets-dialogue:is([data-beat="manivets-lore"], [data-beat="manivets-reply"]) [data-visual="manivets-arena"] .arena-dialogue-minion {
++    top: max(64px, 12cqh);
++    bottom: auto;
++    left: 52%;
++    height: max(161cqh, 176cqw);
++    transform: translateX(-43%);
++    filter: drop-shadow(0 9px 9px #08100c66);
++  }
++  .manivets-dialogue:is([data-beat="manivets-lore"], [data-beat="manivets-reply"]) .scene-backdrop {
++    filter: brightness(.57) saturate(.66);
++    background-position: 57% 65%;
++  }
++
++  html[data-mobile-test] .manivets-dialogue > .dialogue-dock {
++    grid-row: 2;
++    position: relative;
++    padding: 0;
++    background: #0d1713;
++  }
++  .manivets-dialogue .dialogue-dock .scene-dialogue {
++    --gutter: clamp(16px, 5.5vw, 28px);
++    display: grid;
++    grid-template-rows: auto 1fr auto;
++    padding: 10px max(var(--gutter), env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
++  }
++  .manivets-dialogue .scene-dialogue .scene-dialogue-surface {
++    inset: 0;
++    border: 0;
++    border-top: 1px solid #b0b89a;
++    background: linear-gradient(135deg, #1b2a21, #101b18 62%, #101914);
++    box-shadow: 0 -8px 22px #09120d31;
++  }
++  .manivets-dialogue .scene-dialogue .scene-dialogue-amulet {
++    left: auto;
++    top: 10px;
++    right: -14px;
++    width: 126px;
++    height: 126px;
++    opacity: .07;
++    animation: none;
++  }
++  .manivets-dialogue .scene-dialogue .scene-dialogue-motif { display: none; }
++  .manivets-dialogue .scene-dialogue .scene-dialogue-grain { opacity: .025; }
++  .manivets-dialogue .dialogue-dock .scene-dialogue-nameplate {
++    display: flex;
++    align-items: center;
++    gap: 9px;
++    margin: 0 0 4px;
++    padding: 0;
++    min-width: 0;
++    min-height: 39px;
++    background: none;
++    border: none;
++    box-shadow: none;
++    color: #e4dfb9;
++    font: 500 17px/1.15 Georgia, serif;
++  }
++  .manivets-dialogue .scene-dialogue-nameplate::after { display: none; }
++  html[data-mobile-test] .manivets-dialogue .encounter-speaker-portrait {
++    display: block;
++    position: relative;
++    overflow: hidden;
++    width: 36px;
++    height: 36px;
++    border: 1px solid #899276;
++    background: linear-gradient(150deg, #394838, #222c22);
++    border-radius: 50%;
++  }
++  .encounter-speaker-portrait img {
++    position: absolute;
++    top: -1px;
++    left: 50%;
++    width: 280%;
++    max-width: none;
++    transform: translateX(-44%);
++  }
++  .manivets-dialogue .dialogue-dock .scene-dialogue-text {
++    display: block;
++    align-self: start;
++    margin: 0;
++    min-height: var(--encounter-line-space);
++    color: #f3f2e9;
++    font-size: var(--encounter-text-size);
++    line-height: var(--encounter-text-leading);
++    text-align: left;
++    text-shadow: none;
++  }
++  .manivets-dialogue .dialogue-dock .scene-dialogue-next {
++    justify-self: end;
++    min-height: 44px;
++    margin: 2px 0 0;
++    gap: 10px;
++    color: #e0e5c5;
++    font-size: 13px;
++  }
++  .manivets-dialogue .scene-dialogue-next i {
++    width: 24px;
++    height: 24px;
++    border-color: #879173;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] {
++    --fighter-floor: calc(14% + var(--command-height, 0px) * .86);
++    --available-art-height: calc((100% - var(--command-height, 0px)) * .86 - var(--encounter-hud-space));
++    --hero-height: min(64cqw, calc((100% - var(--command-height, 0px)) * .68), var(--available-art-height));
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-battle-background {
++    bottom: var(--command-height, 0px);
++    background-position: 52% 65%;
++    filter: brightness(.72) saturate(.72);
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-hero {
++    left: 2%;
++    width: 40%;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-enemy {
++    right: 6.5%;
++    width: 50%;
++    height: min(65cqw, calc((100% - var(--command-height, 0px)) * .70), var(--available-art-height));
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-commands:not(.demo-commands--outcome) {
++    display: grid;
++    grid-template-rows: 1fr auto;
++    gap: 7px;
++    min-height: var(--encounter-panel-height);
++    padding-top: 12px;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-choice-list {
++    display: grid;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    width: 100%;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-step {
++    justify-content: start;
++    text-align: left;
++    gap: 9px;
++    width: 100%;
++    margin: 0;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-step small { font-size: 12px; }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .demo-step strong { font-size: 17px; }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .back-choice {
++    max-width: 86px;
++    font-size: 11px;
++    margin-left: auto;
++  }
++  html[data-mobile-test]:not([data-view="classic"]) .demo-battle[data-enemy="manivets"] .battle-choice {
++    min-height: clamp(60px, 10dvh, 86px);
++    font-size: 15px;
++  }
++}
++
++@media (orientation: landscape) and (max-height: 600px) {
++  html[data-mobile-test] .player-mode .scene-stage {
++    top: 0;
++    transform: none;
++    aspect-ratio: auto;
++    width: 100%;
++    height: 100dvh;
++    min-height: 0;
++  }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) {
++    display: grid;
++    grid-template-rows: minmax(0, 1fr) auto;
++  }
++  html[data-mobile-test] [data-visual="manivets-arena"] { position: relative; }
++  html[data-mobile-test] [data-visual="manivets-arena"] .arena-dialogue-hero {
++    top: auto;
++    bottom: 3%;
++    left: 16%;
++    width: 27%;
++    height: 83%;
++  }
++  html[data-mobile-test] [data-visual="manivets-arena"] .arena-dialogue-minion {
++    bottom: 3%;
++    right: 15%;
++    width: 34%;
++    height: 87%;
++  }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .dialogue-dock { position: relative; }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .scene-dialogue {
++    display: grid;
++    grid-template-columns: 1fr auto;
++    align-items: center;
++    gap: 4px 16px;
++    padding: 8px max(20px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
++  }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .scene-dialogue-surface { inset: 0; }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .scene-dialogue-nameplate {
++    min-width: 0;
++    margin: 0;
++    padding: 2px 8px;
++    font-size: 12px;
++  }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .scene-dialogue-text {
++    grid-column: 1;
++    margin: 0;
++    min-height: 2.7em;
++    text-align: left;
++    font-size: 15px;
++    line-height: 1.35;
++  }
++  html[data-mobile-test] .scene-stage:has(> [data-visual="manivets-arena"]) .scene-dialogue-next {
++    grid-column: 2;
++    grid-row: 1 / 3;
++    min-height: 44px;
++    font-size: 12px;
++    margin: 0;
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] {
++    --fighter-floor: calc(var(--command-height, 0px) + 9px);
++    --hero-height: min(50%, calc((100% - var(--command-height, 0px) - 48px) * .72));
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .demo-commands:not(.demo-commands--outcome) {
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    gap: 12px;
++    min-height: 0;
++    padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .demo-step {
++    flex: 1;
++    justify-content: start;
++    gap: 7px;
++    margin: 0;
++    text-align: left;
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .demo-step strong { font-size: 15px; }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .demo-step small { font-size: 11px; }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .back-choice {
++    position: static;
++    margin-left: auto;
++    font-size: 11px;
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .demo-choice-list {
++    display: grid;
++    width: 42%;
++    grid-template-columns: 1fr 1fr;
++    margin: 0;
++    gap: 6px;
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .battle-choice {
++    min-width: 0;
++    min-height: 44px;
++    padding: 3px 7px;
++    font-size: 13px;
++  }
++  html[data-mobile-test] .demo-battle[data-enemy="manivets"] .battle-choice-icon { width: 32px; height: 32px; }
++}
+--- /dev/null
++++ b/src/mobile-test-episode.js
+@@ -0,0 +1,58 @@
++// The same walkable point and opponent are used in both presentations.
++export const MOBILE_CROSSROADS_START = { x: 409, y: 738 };
++
++export function alternatePresentation(language) {
++  const classic = document.documentElement.dataset.view === 'classic';
++  const url = new URL(location.href);
++  url.search = '';
++  if (!classic) url.searchParams.set('view', 'classic');
++  if (language === 'en') url.searchParams.set('lang', 'en');
++  const label = language === 'en'
++    ? (classic ? 'Try the mobile framing' : 'Compare original framing')
++    : (classic ? 'Спробувати мобільний вигляд' : 'Порівняти зі звичайним виглядом');
++  return { url: url.pathname + url.search, label };
++}
++
++export function mountCrossroadsCamera(stage, world, signal, language) {
++  const t = (uk, en) => language === 'en' ? en : uk;
++  const other = alternatePresentation(language);
++  const panel = document.createElement('div');
++  panel.className = 'encounter-map-panel';
++  panel.innerHTML = `<h1>${t('На роздоріжжі', 'At the crossroads')}</h1>
++    <button type="button" data-walk-to-wayward>${t('Підійти до Манівця', 'Approach Wayward')} <span aria-hidden="true">→</span></button>
++    <a href="${other.url}">${other.label}</a>`;
++  stage.append(panel);
++  const target = stage.querySelector('.manivets-map');
++  panel.querySelector('button').addEventListener('click', event => {
++    event.stopPropagation();
++    target.click();
++  }, {signal});
++
++  // The map and its walkable surface share this rectangle so a tap still lands
++  // on the painted path after panning or rotating the phone.
++  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
++  const visual = stage.querySelector('.scene-visual');
++  let position = MOBILE_CROSSROADS_START;
++  let width, height, scale;
++  function follow(point) {
++    position = point;
++    if (!width || !height) return;
++    const x = clamp(width * .65 - point.x * scale, width - world.width * scale, 0);
++    const y = clamp(height * .57 - point.y * scale, height - world.height * scale, 0);
++    visual.style.setProperty('--camera-x', x + 'px');
++    visual.style.setProperty('--camera-y', y + 'px');
++  }
++  function resize() {
++    width = stage.clientWidth;
++    height = stage.clientHeight;
++    scale = Math.max(width / world.width, height / world.height);
++    visual.style.setProperty('--world-width', world.width * scale + 'px');
++    visual.style.setProperty('--world-height', world.height * scale + 'px');
++    follow(position);
++  }
++  resize();
++  const observer = new ResizeObserver(resize);
++  observer.observe(stage);
++  signal.addEventListener('abort', () => { observer.disconnect(); panel.remove(); }, {once:true});
++  return follow;
++}
+--- /dev/null
++++ b/src/mobile-test-episode.css
+@@ -0,0 +1,37 @@
++html[data-mobile-test] .scene-stage:has(.encounter-map-panel) { overflow: hidden; }
++html[data-mobile-test] .scene-visual--map-clearing .scene-art,
++html[data-mobile-test] .scene-visual--map-clearing .scene-backdrop {
++  inset: auto; top: var(--camera-y, 0); left: var(--camera-x, 0);
++  width: var(--world-width, 100%); height: var(--world-height, 100%);
++  background-size: 100% 100%; background-position: center; transform: none;
++}
++html[data-mobile-test] .scene-visual--map-clearing .hero-map { width: 12%; height: 22%; }
++html[data-mobile-test] .scene-visual--map-clearing .manivets-map { width: 14%; height: 25%; }
++html[data-mobile-test] .encounter-map-panel ~ .preview-dpad,
++html[data-mobile-test] .scene-stage:has(.encounter-map-panel) .preview-dpad { display: none; }
++html[data-mobile-test] .encounter-map-panel { position: absolute; inset: auto 0 0; z-index: 12; text-align: center;
++  padding: 44px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
++  background: linear-gradient(transparent, #0b150fe8 35%, #0b150f); pointer-events: none;
++}
++html[data-mobile-test] .encounter-map-panel h1, .encounter-finished h1 {
++  color: #f2f0de; font: 400 clamp(22px, 5vmin, 38px)/1.12 Georgia, serif; margin: 0 0 12px;
++}
++.encounter-map-panel button, .encounter-finished button {
++  display: block; min-height: 46px; width: min(100%, 300px); margin: 0 auto; padding: 8px 18px;
++  background: #e4e7ca; color: #202c20; border: 1px solid #b9caa1; border-radius: 3px; cursor: pointer;
++  font: 650 16px/1.2 var(--ui-font-body); pointer-events: auto;
++}
++.encounter-map-panel button span { margin-left: .6em; }
++.encounter-map-panel a, .encounter-finished a { display: inline-flex; min-height: 44px; align-items: center;
++  color: #e3e5d4; font: 14px/1.25 var(--ui-font-body); text-underline-offset: 3px; pointer-events: auto; }
++.encounter-finished { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px;
++  background: radial-gradient(at 50% 25%, #304330, #101b14 76%); color: #e9ecd9; }
++.encounter-finished p { margin: 0 0 16px; font: 16px/1.4 var(--ui-font-body); }
++@media(max-height: 520px) and (orientation: landscape) {
++  html[data-mobile-test] .encounter-map-panel { left: auto; right: max(12px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
++    padding: 9px 14px 0; background: #101c15e8; border: 1px solid #64735a; border-radius: 4px; }
++  html[data-mobile-test] .encounter-map-panel h1 { display: none; }
++}
++html[data-mobile-test] .scene-stage:has(> .dialogue-dock:not([hidden])) > .encounter-map-panel {
++  display: none;
++}
+--- a/src/scene-workshop.js
++++ b/src/scene-workshop.js
+@@ -27,6 +27,9 @@
+ import { createAudio } from './audio.js';
+ import { RECORDED_MUSIC } from './content/recorded-music.js';
+ 
++import { MOBILE_CROSSROADS_START, alternatePresentation, mountCrossroadsCamera } from './mobile-test-episode.js';
++
++const mobileTest = document.documentElement.hasAttribute('data-mobile-test');
+ const query = new URLSearchParams(location.search);
+ const playerMode = document.documentElement.dataset.mode === 'player';
+ const completionKey = playerMode ? 'desna.campaign.completed.v3' : 'desna.scene-workshop.completed.v1';
+@@ -35,7 +38,7 @@
+ let useApprovedShield = true;
+ let language = query.get('lang') === 'en' ? 'en' : 'uk';
+ let skin = ['veil','drift','orbit'].includes(query.get('dialogue')) ? query.get('dialogue') : 'drift';
+-let chapterIndex = Math.max(0,CHAPTERS.findIndex(chapter => chapter.id === query.get('chapter'))), beatIndex = 0;
++let chapterIndex = Math.max(0,CHAPTERS.findIndex(chapter => chapter.id === (mobileTest ? 'manivets' : query.get('chapter')))), beatIndex = 0;
+ // Workshop links may open a single frame without replaying the preceding fights.
+ if(!playerMode && query.has('beat'))beatIndex=Math.max(0,CHAPTERS[chapterIndex].beats.findIndex(beat=>beat.id===query.get('beat')));
+ let typingTimer, printed = 0, fullText = '', pendingTimer, transitionTimer, battle, sceneController, busy = false, mode = 'scene';
+@@ -60,7 +63,7 @@
+ }
+ restoreEarlierVictories(chapterIndex);
+ const locationTheme = () => ['ending','credits'].includes(CHAPTERS[chapterIndex].id) ? 'garden' : ['mountain','upyr'].includes(CHAPTERS[chapterIndex].id) ? 'mountain' : ['river','smith','rusalka'].includes(CHAPTERS[chapterIndex].id) ? 'river' : 'clearing';
+-const musicMode = () => currentChapter().id === 'smith' && !['smith-request','smith-weight'].includes(currentBeat().id) ? 'comedy' : currentChapter().id === 'intro' ? 'title' : locationTheme()==='garden' ? 'river' : locationTheme();
++const musicMode = () => mobileTest ? 'forest' : currentChapter().id === 'smith' && !['smith-request','smith-weight'].includes(currentBeat().id) ? 'comedy' : currentChapter().id === 'intro' ? 'title' : locationTheme()==='garden' ? 'river' : locationTheme();
+ const chapterEquipment = index => {
+   const at = id => index >= CHAPTERS.findIndex(chapter => chapter.id === id);
+   return {lucky:at('lucky-gift'),weight:at('rusalka'),charm:at('rusalka'),tail:at('mountain'),heal:at('upyr')};
+@@ -98,7 +101,8 @@
+   app.append(panel);
+   panel.querySelector('select').addEventListener('change',event=>selectChapter({clearing:'movement',river:'river',mountain:'mountain',garden:'ending'}[event.target.value]));
+ }
+-function setBattleDebugEnabled(enabled) {
++function updateBattleControls(enabled) {
++  if (mobileTest) app.querySelector('[data-action="language"]').disabled = enabled;
+   app.querySelectorAll('[data-action="skip-battle"],[data-action="debug-win"]').forEach(button=>button.disabled=!enabled);
+ }
+ function restoreMapPosition(stage,world) {
+@@ -124,7 +128,7 @@
+   stage.innerHTML=`${sceneVisualMarkup(encounter.visual,language,{defeatedEnemies:[...defeatedEnemies],riverGuard:!defeatedEnemies.has('vodianyk')})}<div class="dialogue-dock" hidden></div>`;
+   const target=stage.querySelector(encounter.selector);
+   if(target){target.style.left=`${encounter.x/SCENE_WORLDS[world].width*100}%`;target.style.top=`${encounter.y/SCENE_WORLDS[world].height*100}%`;}
+-  disposeMapSprites=mountMapSprites(stage,{rockHintSeen});audio.setMode(world);
++  disposeMapSprites=mountMapSprites(stage,{rockHintSeen});audio.setMode(mobileTest ? musicMode() : world);
+   mountVNMotion(stage,{signal:sceneController.signal,audio,visual:'defeat-knockback',world,position,onComplete:({hero})=>{
+     mapPositions[world]=hero;
+     const geometry=enemy==='vodianyk'?riverPierApproach(true):enemy==='upyrGuard'?mountainGroveApproach(true):undefined;
+@@ -135,8 +139,8 @@
+ function shell({ menu = playerMode } = {}) {
+   document.documentElement.lang = language;
+   document.body.classList.toggle('player-mode',playerMode);
+-  document.title = t('Невідспівані — майстерня сцен','The Unmourned — scene workshop');
+-  app.innerHTML = `<header class="workshop-header"><a class="workshop-wordmark" href="./?lang=${language}">${t('Невідспівані','The Unmourned')}<small>${t('Прах над Десною','Ashes over the Desna')}</small></a><div class="workshop-header-actions"><a href="./ui-lab.html?lang=${language}&font=heritage&feedback=reference">UI Kit ↗</a><button data-action="language" aria-label="${t('Switch to English','Перемкнути українською')}">${language === 'uk' ? 'EN' : 'УКР'}</button><button data-action="audio" aria-pressed="false" aria-label="${t('Увімкнути музику','Enable music')}">♪</button></div></header><main class="workshop-layout"><aside class="chapter-sidebar"><p class="section-kicker">${t('МАЙСТЕРНЯ СЦЕН · 03','SCENE WORKSHOP · 03')}</p><h1>${t('До світанку','Before dawn')}</h1><p class="workshop-intro">${t('Пройди історію або відкрий окремий епізод. Тут обираємо композицію, репліки й ритм.','Play the story or open an individual episode. Explore the composition, dialogue, and pacing.')}</p><nav class="chapter-nav" aria-label="${t('Сцени','Scenes')}">${CHAPTERS.map((chapter,index) => `<button data-chapter="${chapter.id}"><span>${String(index+1).padStart(2,'0')}</span>${esc(translated(chapter.title))}</button>`).join('')}</nav><button class="workshop-menu-link" data-action="menu">${t('Головне меню ↗','Title menu ↗')}</button><p class="preview-disclaimer">${t('Окремий прототип сцен. Прогрес майстерні не змінює збереження гри.','A separate scene prototype. Workshop progress does not change your game save.')}</p></aside><section class="workshop-main"><div class="stage-heading"><div><p class="section-kicker" id="chapter-number"></p><h2 id="chapter-title"></h2></div><span id="beat-counter"></span></div><div class="scene-stage" tabindex="0" aria-label="${t('Інтерактивний перегляд сцени','Interactive scene preview')}"></div><div class="stage-toolbar"><div><button data-action="previous" aria-label="${t('Попередня репліка','Previous line')}">←</button><button data-action="replay">↶ ${t('Повторити сцену','Replay scene')}</button></div><label>${t('Вікно перед боєм','Pre-battle panel')}<select id="dialogue-skin"><option value="veil">01 · ${t('Тиха геометрія','Quiet geometry')}</option><option value="drift">02 · ${t('Жива текстура','Living texture')}</option><option value="orbit">03 · ${t('Одна сфера','Single orbit')}</option></select></label></div><div class="scene-context"><p id="chapter-summary"></p><div class="talisman-strip" aria-label="${t('Отримані талісмани','Acquired talismans')}"></div></div><p class="workshop-footnote">${t('Назва — Georgia · підназва й репліки — Roboto. Мапа: портретна композиція Persona 2. Перед боєм: три інтерпретації SMT V. Усі ефекти ударів — яскрава палітра 01.','Title: Georgia · subtitle and dialogue: Roboto. Map: Persona 2 portrait composition. Before battle: three SMT V interpretations. Battle feedback: bright palette 01.')}</p><details class="music-review" id="music-review"><summary>${t('Прослухати нові музичні теми','Listen to the new music themes')}</summary><div class="music-review-grid">${[['title',t('Головне меню','Title menu')],['clearing',t('Наддеснянська галявина','Desna Glade')],['river',t('Берег Десни','Desna riverbank')],['mountain',t('Стежка до кургану','Mountain path')],['comedy',t('Непереборний шарм','Irresistible charm')],['battle',t('Бій із Блудом','Battle with Blud')],['quiz',t('Загадки Лісовика · Ми в ефірі','Lesovyk’s quiz · On Air')]].map(([track,label])=>`<label>${label}<audio controls preload="none" src="${sceneAsset(RECORDED_MUSIC[track] ?? `audio-v3/${track}-preview.wav`)}"></audio></label>`).join('')}</div></details></section></main>`;
++  document.title = mobileTest ? t('Прах над Десною · Mobile Test', 'Ashes over the Desna · Mobile Test') : t('Невідспівані — майстерня сцен','The Unmourned — scene workshop');
++  app.innerHTML = `<header class="workshop-header"><a class="workshop-wordmark" href="./?lang=${language}">${t('Невідспівані','The Unmourned')}<small>${t('Прах над Десною','Ashes over the Desna')}</small></a><div class="workshop-header-actions"><a href="./ui-lab.html?lang=${language}&font=heritage&feedback=reference">UI Kit ↗</a><button data-action="language" aria-label="${t('Switch to English','Перемкнути українською')}">${language === 'uk' ? 'EN' : 'УКР'}</button><button data-action="audio" aria-pressed="false" aria-label="${t('Увімкнути музику','Enable music')}">♪</button></div></header><main class="workshop-layout"><aside class="chapter-sidebar"><p class="section-kicker">${t('МАЙСТЕРНЯ СЦЕН · 03','SCENE WORKSHOP · 03')}</p><h1>${t('До світанку','Before dawn')}</h1><p class="workshop-intro">${t('Пройди історію або відкрий окремий епізод. Тут обираємо композицію, репліки й ритм.','Play the story or open an individual episode. Explore the composition, dialogue, and pacing.')}</p><nav class="chapter-nav" aria-label="${t('Сцени','Scenes')}">${CHAPTERS.map((chapter,index) => `<button data-chapter="${chapter.id}"><span>${String(index+1).padStart(2,'0')}</span>${esc(translated(chapter.title))}</button>`).join('')}</nav><button class="workshop-menu-link" data-action="menu">${t('Головне меню ↗','Title menu ↗')}</button><p class="preview-disclaimer">${t('Окремий прототип сцен. Прогрес майстерні не змінює збереження гри.','A separate scene prototype. Workshop progress does not change your game save.')}</p></aside><section class="workshop-main"><div class="stage-heading"><div><p class="section-kicker" id="chapter-number"></p><h2 id="chapter-title"></h2></div><span id="beat-counter"></span></div><div class="scene-stage" tabindex="0" aria-label="${t('Інтерактивний перегляд сцени','Interactive scene preview')}"></div><div class="stage-toolbar"><div><button data-action="previous" aria-label="${t('Попередня репліка','Previous line')}">←</button><button data-action="replay">↶ ${t('Повторити сцену','Replay scene')}</button></div><label>${t('Вікно перед боєм','Pre-battle panel')}<select id="dialogue-skin"><option value="veil">01 · ${t('Тиха геометрія','Quiet geometry')}</option><option value="drift">02 · ${t('Жива текстура','Living texture')}</option><option value="orbit">03 · ${t('Одна сфера','Single orbit')}</option></select></label></div><div class="scene-context"><p id="chapter-summary"></p><div class="talisman-strip" aria-label="${t('Отримані талісмани','Acquired talismans')}"></div></div><p class="workshop-footnote">${t('Назва — Georgia · підназва й репліки — Roboto. Мапа: портретна композиція Persona 2. Перед боєм: три інтерпретації SMT V. Усі ефекти ударів — яскрава палітра 01.','Title: Georgia · subtitle and dialogue: Roboto. Map: Persona 2 portrait composition. Before battle: three SMT V interpretations. Battle feedback: bright palette 01.')}</p><details class="music-review" id="music-review"><summary>${t('Прослухати нові музичні теми','Listen to the new music themes')}</summary><div class="music-review-grid">${[['title',t('Головне меню','Title menu')],['clearing',t('Наддеснянська галявина','Desna Glade')],['forest',t('Сліди під ліщиною · ліс','Tracks beneath the hazel · forest')],['river',t('Берег Десни','Desna riverbank')],['mountain',t('Стежка до кургану','Mountain path')],['comedy',t('Непереборний шарм','Irresistible charm')],['battle',t('Звичайний бій','Regular battle')],['boss',t('Вартові порога · бій із босом','Threshold guardians · boss battle')],['quiz',t('Загадки Лісовика · Ми в ефірі','Lesovyk’s quiz · On Air')]].map(([track,label])=>`<label>${label}<audio controls preload="none" src="${sceneAsset(RECORDED_MUSIC[track] ?? `audio-v3/${track}-preview.wav`)}"></audio></label>`).join('')}</div></details></section></main>`;
+   if (!playerMode) {
+     app.querySelector('.workshop-main').insertAdjacentHTML('beforeend', `<p class="vn-review-link"><a href="./reviews/training-v2-20261105.html">${t('Дитячі спогади й три варіанти груші ↗','Childhood memories and three training posts ↗')}</a> · <a href="./reviews/forest-show-20261105.html">${t('Лісове ТВ-шоу: нові кадри й музика ↗','Forest TV show: new frames and music ↗')}</a></p>`);
+     app.querySelector('.workshop-main').insertAdjacentHTML('beforeend', `<p class="vn-review-link"><a href="./reviews/visual-novel-v1.html">${t('Нові кадри візуальної новели й альтернативи діда ↗','New visual novel frames and grandfather alternatives ↗')}</a></p>`);
+@@ -151,8 +155,8 @@
+   }
+   app.querySelector('#dialogue-skin').value = skin;
+   app.querySelector('#dialogue-skin').addEventListener('change', event => {skin=event.target.value;updateURL();if(mode==='scene')renderBeat();});
+-  app.querySelectorAll('.music-review audio').forEach(player=>player.addEventListener('play',()=>{app.querySelectorAll('.music-review audio').forEach(other=>{if(other!==player)other.pause();});audio.setMuted(true).then(updateSoundButton);}));
+-  mountDebugControls();
++  app.querySelectorAll('.music-review audio').forEach(player=>player.addEventListener('play',()=>{app.querySelectorAll('.music-review audio').forEach(other=>{if(other!==player)other.pause();});audio.setMuted(true, {persist:false}).then(updateSoundButton);}));
++  if (!mobileTest) mountDebugControls();
+   updateSoundButton();
+   if(menu)renderMenu();else renderBeat();
+ }
+@@ -164,18 +168,28 @@
+   button.textContent=enabled?'♫':'♪';
+ }
+ function updateURL() {
+-  const url = new URL(location.href); url.searchParams.delete('start');url.searchParams.set('lang',language);url.searchParams.set('chapter',currentChapter().id);url.searchParams.set('dialogue',skin);url.searchParams.set('sprites',spriteMode);
++  const url = new URL(location.href);
++  if (mobileTest) {
++    if (language === 'en') url.searchParams.set('lang', language);
++    else url.searchParams.delete('lang');
++    history.replaceState(null, '', url);
++    return;
++  }
++  url.searchParams.delete('start');url.searchParams.set('lang',language);url.searchParams.set('chapter',currentChapter().id);url.searchParams.set('dialogue',skin);url.searchParams.set('sprites',spriteMode);
+   if(!playerMode && currentBeat())url.searchParams.set('beat',currentBeat().id);else url.searchParams.delete('beat');
+   history.replaceState(null,'',url);
+ }
+ function cleanup() {
+   resumeRockWalk = undefined;resumeQuizFailure=undefined;
+   clearInterval(typingTimer);clearTimeout(pendingTimer);clearTimeout(transitionTimer);
+-  sceneController?.abort();titleBackground?.destroy();titleBackground=null;disposeMapSprites?.();disposeMapSprites=null;battle?.destroy();battle=null;busy=false;setBattleDebugEnabled(false);const status=app.querySelector('.skip-status');if(status)status.textContent='';
++  sceneController?.abort();titleBackground?.destroy();titleBackground=null;disposeMapSprites?.();disposeMapSprites=null;battle?.destroy();battle=null;busy=false;updateBattleControls(false);const status=app.querySelector('.skip-status');if(status)status.textContent='';
+ }
+ 
+ async function prepareStage(group, signal, retry) {
+-  const files = SCENE_ASSETS[group].map(sceneAsset);
++  const files = (mobileTest ? [
++    'map-sprites/map-v8.png', 'scenes/bugfix-v1/manivets-map.png',
++    'scenes/bugfix-v2/battle-clearing.png', 'battle/hero-v1.png', APPROVED_CHARACTER_ART.manivets,
++  ] : SCENE_ASSETS[group]).map(sceneAsset);
+   if (testerEdition && testerReward.some(beat => beat.id === currentBeat()?.id)) files.push('./stas-card.png');
+   const needsMap = MAP_ASSET_GROUPS.has(group);
+   if (sceneImages.ready(files) && (!needsMap || mapAssetsReady)) { sceneImages.retain(files); return true; }
+@@ -271,6 +285,13 @@
+   const mapDialogue=!isIntro && !isBoard && !isNovel && beat.action!=='battle' && !['battle-dialogue','guard-upright','guard-hostile','tutorial-arena','manivets-arena','vodianyk-arena','baseball','proposal','sequel','menu'].includes(visual);
+   const nextLabel=beat.action==='battle' ? t('Почати бій','Begin battle') : beat.action==='riddles' ? t('Відповісти','Answer') : t('Далі','Continue');
+   stage.innerHTML=`${visualMarkup}<div class="stage-location"><span>◒ ${locationTheme()==='garden'?t('СВІТАНОК','DAWN'):t('ДО СВІТАНКУ','BEFORE DAWN')}</span>${!isIntro?`<span>${esc(translated(currentChapter().title))}</span>`:''}</div>${beat.diagram ? `<div class="combat-diagram"><span>${battleChoiceIcon('attack','head')} ${t('Удар','Strike')}</span><b>↔</b><span>${battleChoiceIcon('defend','body')} ${t('Захист','Guard')}</span><small>${t('Різні зони → −1 HP','Different zones → −1 HP')}</small></div>` : ''}<div class="dialogue-dock ${mapDialogue || isIntro || isBoard ? 'persona-dialogue' : 'prebattle-dialogue'}">${mapDialogue ? `<div class="map-dialogue-portrait">${portrait(beat.speaker)}</div>` : visual==='tutorial-arena'&&beat.speaker==='lucky' ? `<div class="briefing-portrait">${portrait('lucky')}</div>` : ''}${dialogueSkinMarkup({variant:mapDialogue || isIntro || isBoard ? 'veil' : skin,speaker:names(beat.speaker),text:'',language,nextLabel,location:locationTheme()})}<button class="dialogue-advance" data-action="advance" aria-label="${nextLabel}"></button></div>`;
++  if (visual === 'manivets-arena' && document.documentElement.matches('[data-mobile-test]:not([data-view="classic"])')) {
++    stage.classList.add('manivets-dialogue');
++    if (beat.id === 'manivets-reply') {
++      stage.querySelector('.scene-dialogue-nameplate').insertAdjacentHTML('afterbegin',
++        `<span class="encounter-speaker-portrait" aria-hidden="true"><img src="${sceneAsset('battle/hero-v1.png')}" alt=""></span>`);
++    }
++  }
+   stage.classList.toggle('novel-scene',isNovel);
+   // Saved positions survive dialogue portraits and return to the same world.
+   restoreMapPosition(stage,locationTheme());
+@@ -289,7 +310,7 @@
+   if(quizRetry&&beat.id==='mountain-show-call')text=t('О, готовий зіграти знову?','Oh, ready to play again?');
+   if(newGamePlus && ['movement-welcome','smith-boast','rusalka-ready','mountain-riddles-intro','lucky-gift-praise','mountain-heal'].includes(beat.id))text=translated(NG_PLUS_DIALOGUES[beat.speaker])||text;
+   if(beat.action==='approach-blud'){startFreeMap('clearing',[{id:'blud',selector:'.blud-map',...CLEARING_BLUD,label:names('blud')}],newGamePlus?CLEARING_HERO:CLEARING_MANIVETS,()=>{busy=false;transitionTo(nextBeat);});return;}
+-  if(beat.action==='approach-manivets'){startFreeMap('clearing',[{id:'manivets',selector:'.manivets-map',...CLEARING_MANIVETS,label:names('manivets')}],CLEARING_TRAINING_POST,()=>{busy=false;transitionTo(nextBeat);});return;}
++  if(beat.action==='approach-manivets'){startFreeMap('clearing',[{id:'manivets',selector:'.manivets-map',...CLEARING_MANIVETS,label:names('manivets')}],mobileTest ? MOBILE_CROSSROADS_START : CLEARING_TRAINING_POST,()=>{busy=false;transitionTo(nextBeat);});return;}
+   if(beat.action==='thaw-and-ascend'){startMountainThaw();return;}
+   if(beat.action==='approach-garden-midpoint'){startGardenEntry();return;}
+   if(beat.action==='approach-altar'){startAltar();return;}
+@@ -323,7 +344,8 @@
+ function startFreeMap(world,targets,start,onArrive,geometry,options={}) {
+   const stage=app.querySelector('.scene-stage');finishText();fullText='';printed=0;busy=true;
+   stage.querySelector('.dialogue-dock').hidden=true;
+-  return mountExploration(stage,{...options,world,geometry,targets,start:mapPositions[world]||start,onArrive,language,signal:sceneController.signal,rockHintSeen,onPositionChange:position=>{mapPositions[world]=position;},onRock:(_position,resume)=>{
++  const follow = mobileTest ? mountCrossroadsCamera(stage, SCENE_WORLDS[world], sceneController.signal, language) : null;
++  return mountExploration(stage,{...options,world,geometry,targets,start:mapPositions[world]||start,onArrive,language,signal:sceneController.signal,rockHintSeen,onPositionChange:position=>{mapPositions[world]=position;follow?.(position);},onRock:(_position,resume)=>{
+     rockHintSeen=true;stage.dataset.rockHintSeen='true';busy=false;
+     const dock=stage.querySelector('.dialogue-dock');
+     dock.className='dialogue-dock persona-dialogue';
+@@ -417,7 +439,7 @@
+   if(beat.action==='battle'){
+     cleanup();busy=true;audio.setMode('battle');
+     const stage=app.querySelector('.scene-stage');stage.className='scene-stage';stage.innerHTML='<div class="battle-demo-host"></div>';
+-    battle=mountSceneBattle(stage.firstElementChild,{enemy:beat.enemy,language,unlocks,spriteMode,shieldArt:useApprovedShield ? APPROVED_CHARACTER_ART.luckyGuard : PREVIOUS_LUCKY_GUARD,onSound:type=>audio.sound(type),onVictory:()=>{defeatedEnemies.add(beat.enemy);busy=false;nextBeat();},onDefeat:()=>returnFromDefeat(beat.enemy)});setBattleDebugEnabled(true);return;
++    battle=mountSceneBattle(stage.firstElementChild,{enemy:beat.enemy,language,unlocks,spriteMode,shieldArt:useApprovedShield ? APPROVED_CHARACTER_ART.luckyGuard : PREVIOUS_LUCKY_GUARD,onSound:type=>audio.sound(type),onVictory:()=>{defeatedEnemies.add(beat.enemy);busy=false;if(mobileTest)finishMobileEncounter();else nextBeat();},onDefeat:()=>returnFromDefeat(beat.enemy)});updateBattleControls(true);return;
+   }
+   if(beat.action==='approach-smith'){startNPCApproach(translated(beat.text),true);return;}
+   if(beat.action==='riddles'&&!newGamePlus){startRiddles();return;}
+@@ -470,6 +492,18 @@
+   }});
+ }
+ 
++function finishMobileEncounter() {
++  cleanup(); mode = 'mobile-finished';
++  const stage = app.querySelector('.scene-stage');
++  const alternate = alternatePresentation(language);
++  stage.className = 'scene-stage';
++  stage.innerHTML = `<section class="encounter-finished"><div>
++    <h1>${t('Шлях вільний', 'The path is clear')}</h1>
++    <p>${t('Ти переміг Манівця на роздоріжжі.', 'You defeated Wayward at the crossroads.')}</p>
++    <button type="button" data-action="replay">${t('Зіграти ще раз', 'Play again')}</button>
++    <a href="${alternate.url}">${alternate.label}</a></div></section>`;
++  stage.querySelector('button').focus({preventScroll:true});
++}
+ function selectChapter(id) {
+   const index=CHAPTERS.findIndex(chapter=>chapter.id===id);if(index<0)return;
+   cleanup();chapterIndex=index;beatIndex=0;quizRetry=false;riddlesSolved=0;
+@@ -525,6 +559,13 @@
+   if(action==='previous'&&beatIndex>0){cleanup();beatIndex--;renderBeat();}
+   if(action==='replay'){cleanup();approachedNPCs.clear();beatIndex=0;if(currentChapter().id==='mountain'){riddlesSolved=0;quizRetry=false;}renderBeat();}
+   if(action==='menu')renderMenu();
++  if(action==='language' && mobileTest && mode==='mobile-finished'){
++    language=language==='uk'?'en':'uk';document.documentElement.lang=language;
++    const toggle=app.querySelector('[data-action="language"]');
++    toggle.textContent=language==='uk'?'EN':'УКР';
++    toggle.setAttribute('aria-label',t('Switch to English','Перемкнути українською'));
++    updateSoundButton();updateURL();finishMobileEncounter();return;
++  }
+   if(action==='language'){const wasMenu=mode==='menu';cleanup();language=language==='uk'?'en':'uk';shell({menu:wasMenu});}
+   if(action==='audio'){app.querySelectorAll('.music-review audio').forEach(player=>player.pause());const shouldMute=soundStarted&&!audio.muted;soundStarted=true;audio.setMuted(shouldMute).then(updateSoundButton);}
+ });
+@@ -533,4 +574,7 @@
+   if(['Space','Enter','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)&&!event.repeat&&mode==='scene'&&!busy&&!event.target.closest('select,input,textarea,a')&&(!event.target.closest('button')||event.target.closest('.dialogue-advance'))){event.preventDefault();unlockSound();advance();}
+ });
+ window.addEventListener('pagehide',()=>{cleanup();audio.destroy();});
+-shell({menu:playerMode && query.get('start') !== '1'});
++if (mobileTest) window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
++shell({menu:!mobileTest && playerMode && query.get('start') !== '1'});
++audio.setMode(mode === 'menu' ? 'title' : musicMode());
++audio.start();
+--- a/src/content/campaign-scenes.js
++++ b/src/content/campaign-scenes.js
+@@ -44,10 +44,10 @@
+   ]),
+   chapter('manivets', 'Манівець', 'Wayward', 'Прихвостень Блуда стереже нижню стежку.', 'Blud’s retainer guards the lower path.', [
+     beat('manivets-approach', 'narrator', '', '', 'manivets-map', { action: 'approach-manivets' }),
+-    beat('manivets-greeting', 'manivets', 'До мосту? Ліворуч. Або праворуч. Обидві дороги приведуть до мене.', 'Looking for the bridge? Left. Or right. Both roads lead back to me.', 'manivets-arena'),
+-    beat('manivets-question', 'hero', 'То ти тут дороговказ чи перешкода?', 'Are you a guide, or just an obstacle?', 'manivets-arena'),
+-    beat('manivets-lore', 'manivets', 'Звуть Манівець. Я служу Блудові: плутаю стежки й повертаю заблукалих туди, звідки вони вже тікали. Тебе теж поверну.', 'The name is Wayward. I serve Blud: I tangle paths and bring lost travellers back to the places they fled. I will bring you back, too.', 'manivets-arena'),
+-    beat('manivets-reply', 'hero', 'Ми ще подивимось. У мене сьогодні дорога тільки вперед.', 'We’ll see about that. Today, my road only goes forward.', 'manivets-arena', { action: 'battle', enemy: 'manivets' }),
++    beat('manivets-greeting', 'manivets', 'До мосту? Звертай ліворуч, за вільхами. Всім раджу цю стежку.', 'Looking for the bridge? Turn left past the alders. I send everyone that way.', 'manivets-arena'),
++    beat('manivets-question', 'hero', 'За вільхами болото. Скільки людей тебе послухали?', 'There’s a bog behind those alders. How many people took your advice?', 'manivets-arena'),
++    beat('manivets-lore', 'manivets', 'Звуть мене Манівець. Я дух перехресть, служу Блудові. Кожного, хто питає дорогу, посилаю в трясовину. Добре знаю, що звідти живим не вийдеш.', 'I’m Wayward, a spirit of the crossroads. I serve Blud. When travellers ask the way, I send them into the bog. I know full well that no one gets out alive.', 'manivets-arena'),
++    beat('manivets-reply', 'hero', 'Тоді відійди від стежки. Досить із тебе подорожніх.', 'Then step away from the path. You’ve had enough travellers.', 'manivets-arena', { action: 'battle', enemy: 'manivets' }),
+     beat('lucky-gift-praise', 'lucky', 'Малий, ти непогано справляєшся. Я тобі допоможу.', 'Kid, you’re doing well. Let me help.', 'lucky-shield', { defeated: 'manivets' }),
+     beat('lucky-gift-rule', 'lucky', 'Я заблокую будь-який удар. Будеш за мною як за кам’яною стіною! Раз за бій — тож користуйся з розумом.', 'I will block any strike. You’ll be safe behind me, like behind a stone wall! Once per battle — so use it wisely.', 'lucky-shield', { action: 'unlock', unlock: 'lucky' }),
+   ]),
+--- a/src/audio.js
++++ b/src/audio.js
+@@ -62,7 +62,8 @@
+     } catch (error) {
+       if (!isCurrent(track)) return;
+       console.warn('Music recording could not play', file, error);
+-      startScore(track, track.mode === 'quiz' ? 'comedy' : track.mode);
++      const fallback = { quiz: 'comedy', forest: 'clearing', boss: 'battle' };
++      startScore(track, fallback[track.mode] ?? track.mode);
+     }
+   }
+   function makeTrack() {
+@@ -104,8 +105,8 @@
+       track.nextBar += theme.beats * beat; track.bar++;
+     }
+   }
+-  async function unlock() {
+-    if (destroyed) return false;
++  async function unlock({ resume = true } = {}) {
++    if (destroyed || muted || document.hidden) return false;
+     try {
+       if (!context) {
+         const AudioContext = window.AudioContext || window.webkitAudioContext;
+@@ -119,7 +120,10 @@
+         timer = setInterval(schedule, 75);
+       }
+       if (!muted && !document.hidden) {
+-        if (context.state !== 'running') await context.resume();
++        if (context.state !== 'running') {
++          if (!resume) return false;
++          await context.resume();
++        }
+         if (destroyed || muted || document.hidden) return false;
+         effects ||= createSynth(context, master, { room:.08, level:.85 });
+         schedule();
+@@ -127,14 +131,27 @@
+       return true;
+     } catch { return false; }
+   }
++  function start() {
++    // A suspended context can only resume during a trusted interaction on some browsers.
++    const gestures = new AbortController();
++    lifetime.signal.addEventListener('abort', () => gestures.abort(), {once: true});
++    function tryStart(event) {
++      if (event?.target?.closest?.('[data-action="audio"], #audio-toggle, #title-audio-toggle, .music-review')) return;
++      void unlock({resume: Boolean(event)}).then(ready => { if (ready) gestures.abort(); });
++    }
++    for (const type of ['click', 'pointerup', 'keydown']) {
++      document.addEventListener(type, tryStart, {capture: true, signal: gestures.signal});
++    }
++    tryStart();
++  }
+   function silence() {
+     disposeTrack(currentTrack); currentTrack = null;
+     for (const track of [...retiringTracks]) disposeTrack(track);
+     effects?.dispose(); effects = null; lastType = -Infinity;
+   }
+-  async function setMuted(value) {
++  async function setMuted(value, { persist = true } = {}) {
+     muted = Boolean(value);
+-    try { localStorage.setItem('desna.audio.muted', String(muted)); } catch { /* optional persistence */ }
++    try { if (persist) localStorage.setItem('desna.audio.muted', String(muted)); } catch { /* optional persistence */ }
+     if (muted) { silence(); if (context && context.state !== 'closed') await context.suspend(); }
+     else await unlock();
+     return muted;
+@@ -158,7 +175,7 @@
+   };
+   document.addEventListener('visibilitychange', onVisibility);
+   return {
+-    unlock, setMuted, setMode, sound,
++    start, unlock, setMuted, setMode, sound,
+     get muted() { return muted; },
+     destroy() {
+       if (destroyed) return;
+--- a/src/content/recorded-music.js
++++ b/src/content/recorded-music.js
+@@ -3,6 +3,20 @@
+ export const RECORDED_MUSIC = Object.freeze({
+   title: 'music/between-worlds.flac',
+   clearing: 'music/desna-glade.mp3',
++  forest: 'music/hazel-tracks.flac',
++  boss: 'music/threshold-guardians.flac',
+   river: 'music/desna-bank.flac',
+   quiz: 'music/on-air-loop-v2.wav',
+ });
++
++export function sceneMusicMode(chapter, beat, world) {
++  if (beat === 'mountain-show-call' || beat === 'mountain-show-rules') return 'quiz';
++  if (chapter === 'intro') return 'title';
++  if (chapter === 'smith' && beat !== 'smith-request') return 'comedy';
++  if (chapter === 'manivets' || chapter === 'lucky-gift') return 'forest';
++  return world === 'garden' ? 'river' : world;
++}
++
++export function battleMusicMode(enemy) {
++  return ['blud', 'rusalka', 'upyr'].includes(enemy) ? 'boss' : 'battle';
++}
+--- a/src/scene-battle-demo.js
++++ b/src/scene-battle-demo.js
+@@ -16,7 +16,8 @@
+   let state = createBattleDemo({ enemy, unlocks }), attack = null, busy = false, disposed = false, outcomeAdvanced = false;
+   // Legacy links can request map sprites, but combat now uses the illustrations.
+   const activeSpriteMode = battlePresentation({ enemy, spriteMode }).mode;
+-  let quickWinArmed = false, idleCleanups = [];
++  let quickWinArmed = false, charmArmed = false, idleCleanups = [];
++  let resumeStaffStrike;
+   let commandSizeObserver;
+   let enemyChoice = rollEnemy();
+   const controller = new AbortController();
+@@ -40,19 +41,24 @@
+       mountPaintedBattleIdle(image, { hero: !!image.closest('.demo-hero'), rigid: enemy === 'tutorial' && !!image.closest('.demo-enemy') }));
+   }
+   function applyPendingSpriteMode() { /* Old workshop links keep illustrated fighters. */ }
+-  function health(side, value, max) {
++  function health(side, value, max, phase = state.phase) {
+     const label = side === 'hero' ? t('Герой', 'Hero') : names[enemy];
+-    return `<div class="demo-health" data-health="${side}" role="img" aria-label="${label}: ${value} / ${max} HP"><span class="demo-health-name">${label}${side === 'enemy' && enemy === 'upyr' ? ` · ${state.phase}/2` : ''}</span><span class="demo-hp-segments" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < value ? 'is-full' : ''}"></i>`).join('')}</span><small aria-hidden="true">${value} / ${max}</small></div>`;
+-  }
+-  function updateHealth(side, value, max) {
++    return `<div class="demo-health" data-health="${side}" role="img" aria-label="${label}: ${value} / ${max} HP"><span class="demo-health-name">${label}${side === 'enemy' && enemy === 'upyr' ? ` · ${phase}/2` : ''}</span><span class="demo-hp-segments" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < value ? 'is-full' : ''}"></i>`).join('')}</span><small aria-hidden="true">${value} / ${max}</small></div>`;
++  }
++  function updateHealth(side, value, max, phase) {
+     const current = host.querySelector(`[data-health="${side}"]`);
+-    if (current) current.outerHTML = health(side, value, max);
++    if (current) current.outerHTML = health(side, value, max, phase);
+   }
+   function button(value, defend = false) {
+-    const special = ['lucky', 'tail', 'heal', 'charm'].includes(value);
++    const special = ['lucky', 'tail', 'heal'].includes(value);
+     const disabled = enemy === 'tutorial' ? value !== (defend ? 'body' : 'head') : special && (!state.unlocks[value] || state.used[value]);
+-    const detail = state.used[value] ? t('Використано', 'Used') : ['heal', 'charm'].includes(value) ? '' : t('Раз за бій', 'Once per battle');
+-    return `<button type="button" class="battle-choice" data-choice="${value}" ${disabled ? 'disabled' : ''}>${special ? `<span class="ability-icon" aria-hidden="true">${{ lucky: '✧', tail: '≋', heal: '✦', charm: '✧' }[value]}</span>` : battleChoiceIcon(defend ? 'defend' : 'attack', value)}<span>${zone(value)}${special && detail ? `<small>${detail}</small>` : ''}</span></button>`;
++    const detail = state.used[value] ? t('Використано', 'Used') : t('Раз за бій', 'Once per battle');
++    return `<button type="button" class="battle-choice" data-choice="${value}" ${disabled ? 'disabled' : ''}>${special ? `<span class="ability-icon" aria-hidden="true">${{ lucky: '✧', tail: '≋', heal: '✦' }[value]}</span>` : battleChoiceIcon(defend ? 'defend' : 'attack', value)}<span>${zone(value)}${special ? `<small>${detail}</small>` : ''}</span></button>`;
++  }
++  function charmToggle() {
++    if (!state.unlocks.charm || enemy === 'tutorial') return '';
++    const detail = state.used.charm ? t('Використано', 'Used') : charmArmed ? t('Увімкнено', 'On') : t('Вимкнено', 'Off');
++    return `<button type="button" class="battle-charm-toggle" data-choice="charm" aria-label="${zone('charm')}" aria-pressed="${charmArmed}" ${state.used.charm ? 'disabled' : ''}><i aria-hidden="true"></i>${zone('charm')} <small>${detail}</small></button>`;
+   }
+   function render() {
+     commandSizeObserver?.disconnect();
+@@ -82,7 +88,10 @@
+     const hint = enemy === 'tutorial'
+       ? (attack ? t('Обери, що захищати — корпус.', 'Choose what to guard — the body.') : t('Обери удар у голову.', 'Choose a strike to the head.'))
+       : t('Обери дію. Захист завершує вибір.', 'Choose an action. Guard confirms the round.');
+-    controls.innerHTML = `<div class="demo-command-surface" aria-hidden="true"><i></i>${amuletMarkup(location)}</div>${enemy === 'tutorial' ? `<div class="demo-tutorial-guide" aria-live="polite"><img src="${sceneAsset('portraits/lucky-dialogue-v1.png')}" alt="${t('Лакі', 'Lucky')}"><div><span>${t('Лакі', 'Lucky')}</span><p>${hint}</p></div></div>` : ''}<div class="demo-step"><span aria-hidden="true">${attack ? '02' : '01'}</span><div><strong>${heading}</strong>${enemy !== 'tutorial' ? `<small>${hint}</small>` : ''}</div>${attack ? `<button type="button" class="back-choice" data-battle-action="back">↶ ${t('Змінити удар', 'Change attack')}</button>` : ''}</div><div class="demo-choice-list">${button('head', !!attack)}${button('body', !!attack)}${attack ? (state.unlocks.lucky ? button('lucky', true) : '') : `${state.unlocks.tail ? button('tail') : ''}${state.unlocks.charm ? button('charm') : ''}${state.unlocks.heal ? button('heal') : ''}`}</div>`;
++    const choices = attack ? ['head', 'body', 'lucky'] : ['head', 'body', 'tail', 'heal'];
++    const buttons = choices.filter(value => ['head', 'body'].includes(value) || state.unlocks[value])
++      .map(value => button(value, !!attack)).join('');
++    controls.innerHTML = `<div class="demo-command-surface" aria-hidden="true"><i></i>${amuletMarkup(location)}</div>${enemy === 'tutorial' ? `<div class="demo-tutorial-guide" aria-live="polite"><img src="${sceneAsset('portraits/lucky-dialogue-v1.png')}" alt="${t('Лакі', 'Lucky')}"><div><span>${t('Лакі', 'Lucky')}</span><p>${hint}</p></div></div>` : ''}<div class="demo-step"><span aria-hidden="true">${attack ? '02' : '01'}</span><div><strong>${heading}</strong>${enemy !== 'tutorial' ? `<small>${hint}</small>` : ''}</div>${attack ? `<button type="button" class="back-choice" data-battle-action="back">↶ ${t('Змінити удар', 'Change attack')}</button>` : ''}</div><div class="demo-choice-list">${buttons}</div>${charmToggle()}`;
+   }
+   function showSummon(ability, label = '') {
+     const summon = host.querySelector('.demo-cutin');
+@@ -97,24 +106,27 @@
+     summon.innerHTML = ''; summon.className = 'demo-cutin'; summon.hidden = true;
+     delete host.querySelector('.demo-battle').dataset.cutin;
+   }
++  async function turnBanner(side, status) {
++    const label = host.querySelector('.demo-turn');
++    label.innerHTML = battleTurnMarkup({ side, language, variant: 'reference', duration: 1500, status });
++    await wait(1550);
++    if (!disposed) label.innerHTML = '';
++  }
++  async function showCharm(effect) {
++    showSummon('charm'); sound('charm');
++    const reaction = effect.reaction === 'anger'
++      ? `<svg class="manga-anger" viewBox="0 0 60 60" role="img" aria-label="${t('Русалка розлючена', 'Rusalka is angry')}"><path d="M8 22Q22 22 22 8M38 8Q38 22 52 22M52 38Q38 38 38 52M22 52Q22 38 8 38"/></svg>`
++      : `<span class="manga-hearts" role="img" aria-label="${t('Ворог зачарований', 'The enemy is charmed')}">♥<i>♥</i>♥</span>`;
++    host.querySelector('.demo-cutin').insertAdjacentHTML('beforeend', `<div class="cutin-reaction" data-reaction="${effect.reaction}">${reaction}</div>`);
++    await wait(1850); if (disposed) return;
++    clearSummon();
++    if (effect.reaction === 'anger') await turnBanner('enemy', 'enraged');
++    else await turnBanner('hero', 'charmed');
++  }
+   async function turn(side, effect, previous, lethal = false) {
+-    if (disposed || !effect) return;
+-    const label = host.querySelector('.demo-turn');
+-    label.innerHTML = battleTurnMarkup({ side, language, variant: 'reference', duration: 1500 });
+-    await wait(1550); if (disposed) return;
+-    label.innerHTML = '';
++    await turnBanner(side); if (disposed) return;
+     const actor = host.querySelector(side === 'hero' ? '.demo-hero' : '.demo-enemy');
+     const target = host.querySelector(effect.target === 'hero' ? '.demo-hero' : '.demo-enemy');
+-    if (effect.type === 'charm') {
+-      showSummon('charm'); sound('charm');
+-      const reaction = effect.reaction === 'anger'
+-        ? `<svg class="manga-anger" viewBox="0 0 60 60" role="img" aria-label="${t('Русалка розлючена', 'Rusalka is angry')}"><path d="M8 22Q22 22 22 8M38 8Q38 22 52 22M52 38Q38 38 38 52M22 52Q22 38 8 38"/></svg>`
+-        : `<span class="manga-hearts" role="img" aria-label="${t('Ворог зачарований', 'The enemy is charmed')}">♥<i>♥</i>♥</span>`;
+-      host.querySelector('.demo-cutin').insertAdjacentHTML('beforeend', `<div class="cutin-reaction" data-reaction="${effect.reaction}">${reaction}</div>`);
+-      await wait(1850); if (disposed) return;
+-      clearSummon();
+-      return;
+-    }
+     actor.classList.add(side === 'hero' ? 'lunge-hero' : 'lunge-enemy');
+     if (effect.ability) showSummon(effect.ability);
+     await wait(300); if (disposed) return;
+@@ -126,7 +138,7 @@
+       const fatalStrike = side === 'hero' ? state.status === 'victory' : state.status === 'defeat';
+       target.classList.add(fatalStrike ? 'battle-flyout' : 'take-hit');
+     }
+-    if (side === 'hero') updateHealth('enemy', Math.max(0, previous.enemyHp - (blocked ? 0 : effect.amount)), previous.enemyMaxHp);
++    if (side === 'hero') updateHealth('enemy', Math.max(0, previous.enemyHp - (blocked ? 0 : effect.amount)), previous.enemyMaxHp, previous.phase);
+     else updateHealth('hero', state.heroHp, state.heroMaxHp);
+     await wait(1300); if (disposed) return;
+     feedback.innerHTML = ''; actor.classList.remove('lunge-hero', 'lunge-enemy'); target.classList.remove('take-hit');
+@@ -153,20 +165,32 @@
+     if (result.events.some(event => event.type === 'hero-hit')) quickWinArmed = false;
+     busy = true; state = result.state;
+     host.querySelectorAll('.demo-commands button').forEach(button => { button.disabled = true; });
+-    host.querySelector('.demo-declaration').textContent = `${choice.attack === 'charm' ? zone('charm') : `${t('Б’ю', 'Strike')}: ${zone(choice.attack)}`} · ${t('Захищаю', 'Guard')}: ${zone(choice.guard)}`;
++    host.querySelector('.demo-declaration').textContent = `${t('Б’ю', 'Strike')}: ${zone(choice.attack)} · ${t('Захищаю', 'Guard')}: ${zone(choice.guard)}${choice.charm ? ` · ${zone('charm')}` : ''}`;
+     await wait(1500); if (disposed) return;
+-    const heroEffect = result.events.find(event => event.target === 'enemy');
++    const charm = result.events.find(event => event.type === 'charm');
++    const heroEffect = result.events.find(event => event.type === 'hero-hit' || (event.type === 'block' && event.target === 'enemy'));
+     const enemyEffect = result.events.find(event => event.target === 'hero');
+     const phaseChange = result.events.find(event => event.type === 'phase-change');
+     await turn('hero', heroEffect, previous, state.status === 'victory'); if (disposed) return;
++    if (charm) { await showCharm(charm); if (disposed) return; }
+     if (enemyEffect) { await turn('enemy', enemyEffect, previous, state.status === 'defeat'); if (disposed) return; }
+     if (phaseChange) {
+-      host.querySelector('.demo-declaration').textContent = t('А тепер пробудиться справжнє зло!', 'Now the true evil awakens!');
++      const controls = host.querySelector('.demo-commands');
+       const art = host.querySelector('.demo-enemy .demo-fighter-art');
+-      await wait(1600); if (disposed) return;
+-      art.innerHTML = `<img src="${sceneAsset('scenes/beta3/upyr-staff-strike.webp')}" alt="">`;
+-      sound('hit'); await wait(850); if (disposed) return;
++      const arena = host.querySelector('.demo-battle');
+       idleCleanups.forEach(cleanup => cleanup()); idleCleanups = [];
++      host.querySelector('.demo-declaration').textContent = '';
++      arena.dataset.staffStrike = 'impact';
++      art.innerHTML = `<img src="${sceneAsset('scenes/beta3/upyr-staff-strike.webp')}" alt="${t('Упир ударив посохом об землю', 'The Upyr strikes the ground with his staff')}">`;
++      sound('hit');
++      const nextLabel = t('Далі', 'Continue');
++      controls.classList.add('demo-commands--outcome');
++      controls.innerHTML = dialogueSkinMarkup({variant: 'veil', location, speaker: names.upyr, text: t('Тепер ти побачиш справжню силу зла.', 'Now you will see the true power of evil.'), language, nextLabel, nextButton: true});
++      controls.querySelector('button').dataset.battleAction = 'phase-next';
++      await new Promise(resolve => { resumeStaffStrike = resolve; controls.querySelector('button').focus({preventScroll:true}); });
++      if (disposed) return;
++      delete arena.dataset.staffStrike;
++      controls.innerHTML = '';
+       art.innerHTML = enemyArt(); host.querySelector('.demo-battle').style.setProperty('--upyr-seal', `url('${sceneAsset('studies/upyr-phases-20261105/seal-hexagram-v2.png')}')`);
+       animateSprites();
+       host.querySelector('.demo-battle').dataset.phase = String(state.phase);
+@@ -184,7 +208,7 @@
+         return;
+       }
+     }
+-    attack = null; busy = false; enemyChoice = rollEnemy(); applyPendingSpriteMode();
++    attack = null; charmArmed = false; busy = false; enemyChoice = rollEnemy(); applyPendingSpriteMode();
+     host.querySelector('.demo-declaration').textContent = '';
+     updateHealth('hero', state.heroHp, state.heroMaxHp); updateHealth('enemy', state.enemyHp, state.enemyMaxHp);
+     commands();
+@@ -200,7 +224,13 @@
+     outcomeAdvanced = true; sound('click'); onVictory({ enemy, state, debug: false });
+   }
+   host.addEventListener('click', event => {
+-    if (busy || disposed) return;
++    if (disposed) return;
++    if (resumeStaffStrike && event.target.closest('[data-battle-action="phase-next"]')) {
++      event.preventDefault(); event.stopPropagation();
++      const resume = resumeStaffStrike; resumeStaffStrike = undefined;
++      sound('click'); resume(); return;
++    }
++    if (busy) return;
+     if (canAdvanceOutcome()) { advanceOutcome(event); return; }
+     const target = event.target.closest('button'); if (!target || target.disabled) return;
+     const action = target.dataset.battleAction, choice = target.dataset.choice;
+@@ -208,9 +238,15 @@
+     sound('click');
+     if (action === 'continue') return;
+     if (action === 'back') { attack = null; commands(); return; }
++    if (choice === 'charm') {
++      charmArmed = !charmArmed;
++      target.setAttribute('aria-pressed', String(charmArmed));
++      target.querySelector('small').textContent = charmArmed ? t('Увімкнено', 'On') : t('Вимкнено', 'Off');
++      return;
++    }
+     if (choice === 'heal') void heal();
+     else if (!attack) { attack = choice; commands(); }
+-    else void resolve({ attack, guard: choice });
++    else void resolve({ attack, guard: choice, charm: charmArmed });
+   }, { signal: controller.signal });
+   document.addEventListener('keydown', event => {
+     if (!canAdvanceOutcome() || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+@@ -223,6 +259,7 @@
+   }, { capture: true, signal: controller.signal });
+   function destroy() {
+     disposed = true; commandSizeObserver?.disconnect(); controller.abort();
++    resumeStaffStrike?.(); resumeStaffStrike = undefined;
+     idleCleanups.forEach(cleanup => cleanup()); idleCleanups = [];
+     // Resolving pending waits lets every async sequence stop at its disposed check.
+     for (const [id, resolve] of pauses) { clearTimeout(id); resolve(); }
+--- a/src/scene-battle-v2.css
++++ b/src/scene-battle-v2.css
+@@ -53,6 +53,11 @@
+ .demo-battle-v2 .demo-choice-list .battle-choice { flex: 1 1 160px; max-width: 280px; justify-content: center; min-height: 60px; padding: 8px 16px; font-size: clamp(13px, 1.45cqw, 18px); text-align: left; }
+ .demo-battle-v2 .demo-choice-list .battle-choice-icon { width: 48px; height: 43px; flex-shrink: 0; }
+ .demo-battle-v2 .demo-choice-list .battle-choice:disabled { opacity: .33; cursor: default; }
++.demo-battle-v2 .battle-charm-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; margin: 7px auto 0; padding: 4px 12px; font-size: 13px; }
++.demo-battle-v2 .battle-charm-toggle > i { position: relative; width: 24px; height: 14px; border: 1px solid currentColor; border-radius: 8px; }
++.demo-battle-v2 .battle-charm-toggle > i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
++.demo-battle-v2 .battle-charm-toggle[aria-pressed="true"] { border-color: #ecc788; color: #ffe0a7; background: #463720; }
++.demo-battle-v2 .battle-charm-toggle[aria-pressed="true"] > i::after { transform: translateX(10px); }
+ .demo-battle-v2 .demo-tutorial-guide { display: flex; align-items: center; justify-content: center; gap: 16px; margin: -5px auto 5px; min-height: 62px; }
+ .demo-battle-v2 .demo-tutorial-guide > img { height: 72px; width: 72px; object-fit: contain; align-self: end; }
+ .demo-battle-v2 .demo-tutorial-guide > div { text-align: center; }
+@@ -68,6 +73,7 @@
+ .demo-battle-v2 .demo-commands--outcome .scene-dialogue-surface { inset: 0; background: #09110de8; border-top: 2px solid #a5b98b; }
+ .demo-battle-v2 .demo-commands--outcome .scene-dialogue-nameplate { padding-top: 12px; background: none; box-shadow: none; border: 0; color: #baceaa; }
+ .demo-battle-v2 .demo-commands--outcome .scene-dialogue-nameplate::after { display: none; }
++.demo-battle-v2 .demo-commands--outcome button.scene-dialogue-next { width: fit-content; margin-left: auto; }
+ .demo-battle-v2 .battle-victory-portrait { position: absolute; left: 2%; bottom: calc(100% - 22px); height: clamp(130px, 29cqw, 320px); width: 29%; pointer-events: none; }
+ .demo-battle-v2 .battle-victory-portrait > img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 3px 5px #0009); }
+ .demo-battle-v2 .demo-outcome-advance { position: absolute; inset: 0; width: 100%; opacity: 0; z-index: 2; }
+@@ -181,10 +187,6 @@
+ @keyframes manga-anger-jolt { from {transform:rotate(-5deg) scale(.95)} to {transform:rotate(5deg) scale(1.07)} }
+ @keyframes charm-hearts { from {transform:translateY(0)} to {transform:translateY(-8px)} }
+ @media(max-width: 760px) {
+-  .demo-battle-v2:has(.demo-choice-list > button:nth-child(5)) {
+-    --fighter-floor: max(45%, calc(var(--command-height, 0px) + 14px));
+-    --hero-height: min(27%, calc((100% - var(--command-height, 0px) - 88px) / 1.33));
+-  }
+   .demo-battle-v2 .demo-choice-list > button:last-child:nth-child(odd):not(:first-child) { grid-column: 1/-1; }
+   .demo-battle-v2 .demo-cutin-art { left: 4%; width: 92%; bottom: 34%; height: 49%; }
+   .demo-battle-v2 .demo-cutin-label { top: 9%; font-size: clamp(20px, 6cqw, 27px); }
+@@ -193,9 +195,6 @@
+   .demo-battle-v2 .manga-hearts { font-size: 23px; }
+   .demo-battle-v2 .manga-hearts i { font-size: 30px; }
+ }
+-@media(min-width: 1100px) {
+-  .demo-battle-v2:has(.demo-choice-list > button:nth-child(5)) .demo-choice-list .battle-choice { min-width: 0; flex-basis: 145px; font-size: 15px; }
+-}
+ @media(prefers-reduced-motion: reduce) {
+   .demo-battle-v2 .demo-map-enemy, .demo-battle-v2 .demo-cutin *, .demo-battle-v2 .demo-cutin-art { animation: none !important; }
+ }
+--- a/src/dialogue-skins.js
++++ b/src/dialogue-skins.js
+@@ -5,7 +5,7 @@
+ const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+ 
+ /** Reusable presentation only. The scene player owns timing, input and typewriting. */
+-export function dialogueSkinMarkup({ variant = 'veil', speaker = '', text = '', language = 'uk', nextLabel, animated = true, location = 'clearing' } = {}) {
++export function dialogueSkinMarkup({ variant = 'veil', speaker = '', text = '', language = 'uk', nextLabel, nextButton = false, animated = true, location = 'clearing' } = {}) {
+   const skin = DIALOGUE_SKINS.includes(variant) ? variant : 'veil';
+   const lang = language === 'en' ? 'en' : 'uk';
+   const next = nextLabel ?? (lang === 'en' ? 'Continue' : 'Далі');
+@@ -13,6 +13,6 @@
+     <div class="scene-dialogue-surface" aria-hidden="true"><i class="scene-dialogue-motif"></i><i class="scene-dialogue-grain"></i><span class="scene-dialogue-amulet">${amuletMarkup(location)}</span></div>
+     <div class="scene-dialogue-nameplate"><span>${escapeHTML(speaker)}</span></div>
+     <p class="scene-dialogue-text">${escapeHTML(text)}</p>
+-    <span class="scene-dialogue-next">${escapeHTML(next)}<i aria-hidden="true">▸</i></span>
++    <${nextButton ? 'button type="button"' : 'span'} class="scene-dialogue-next">${escapeHTML(next)}<i aria-hidden="true">▸</i></${nextButton ? 'button' : 'span'}>
+   </section>`;
+ }

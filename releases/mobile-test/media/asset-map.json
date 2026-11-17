@@ -1,0 +1,22 @@
+{
+  "battle/hero-v1.png": "hero-v1.webp",
+  "map-sprites/blud-calm-idle-v1.png": "blud-calm-idle-v1.webp",
+  "map-sprites/blud-idle-v1.png": "blud-idle-v1.webp",
+  "map-sprites/character-states-v1.json": "character-states-v1.json",
+  "map-sprites/hero-idle-quiet-candidate-v1.png": "hero-idle-quiet-candidate-v1.webp",
+  "map-sprites/hero-idle-tap-candidate-v1.png": "hero-idle-tap-candidate-v1.webp",
+  "map-sprites/hero-ne-walk-v3.png": "hero-ne-walk-v3.webp",
+  "map-sprites/hero-standing-idle-v2.png": "hero-standing-idle-v2.webp",
+  "map-sprites/hero-walk-v2.png": "hero-walk-v2.webp",
+  "map-sprites/idle-candidates-v1.json": "idle-candidates-v1.json",
+  "map-sprites/lucky-idle-curious-candidate-v1.png": "lucky-idle-curious-candidate-v1.webp",
+  "map-sprites/lucky-idle-perched-candidate-v1.png": "lucky-idle-perched-candidate-v1.webp",
+  "map-sprites/manifest.json": "manifest.json",
+  "map-sprites/map-v8.png": "map-v8.webp",
+  "music/hazel-tracks.flac": "hazel-tracks.mp3",
+  "portraits/lucky-dialogue-v1.png": "lucky-dialogue-v1.webp",
+  "scenes/bugfix-v1/manivets-map.png": "manivets-map.webp",
+  "scenes/bugfix-v2/battle-clearing.png": "battle-clearing.webp",
+  "scenes/enemies-v5/blud-wayward.webp": "blud-wayward.webp",
+  "scenes/v2/lucky-victory.png": "lucky-victory.webp"
+}
