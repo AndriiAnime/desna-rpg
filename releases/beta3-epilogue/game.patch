@@ -332,9 +332,11 @@ diff --git a/src/scene-workshop.css b/src/scene-workshop.css
 diff --git a/src/scene-workshop.js b/src/scene-workshop.js
 --- a/src/scene-workshop.js
 +++ b/src/scene-workshop.js
-@@ -17,13 +17,13 @@
+@@ -16,14 +16,15 @@
+ import { createAssetPreloader } from './asset-preloader.js';
  import { luckyLoaderMarkup } from './lucky-loader.js';
  import { SCENE_ASSETS, MAP_ASSET_GROUPS, assetGroupForScene } from './scene-assets.js';
++import { fadeOutTitle, revealOpening } from './title-transition.js';
  import { mountStarTitleBackground } from './star-title-background.js';
 -import { CHAPTERS, SPEAKERS, RIDDLES, LIBRARY_ENTRIES, FOLKLORE_SOURCE, NG_PLUS_DIALOGUES } from './content/campaign-scenes.js';
 +import { CHAPTERS, SPEAKERS, RIDDLES, LIBRARY_ENTRIES, FOLKLORE_SOURCE } from './content/campaign-scenes.js';
@@ -349,7 +351,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
  import { createAudio } from './audio.js';
  import { RECORDED_MUSIC } from './content/recorded-music.js';
  
-@@ -39,7 +39,7 @@
+@@ -39,7 +40,7 @@
  // Workshop links may open a single frame without replaying the preceding fights.
  if(!playerMode && query.has('beat'))beatIndex=Math.max(0,CHAPTERS[chapterIndex].beats.findIndex(beat=>beat.id===query.get('beat')));
  let typingTimer, printed = 0, fullText = '', pendingTimer, transitionTimer, battle, sceneController, busy = false, mode = 'scene';
@@ -358,7 +360,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
  let riddlesSolved = 0, disposeMapSprites, titleBackground;
  let rockHintSeen = false, resumeRockWalk, resumeQuizFailure, quizRetry = false;
  const sceneImages = createAssetPreloader();
-@@ -72,14 +72,13 @@
+@@ -72,14 +73,13 @@
  const t = (uk,en) => language === 'en' ? en : uk;
  const translated = value => value?.[language] ?? value?.uk ?? value ?? '';
  const currentChapter = () => CHAPTERS[chapterIndex];
@@ -374,7 +376,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
    if (!testerEdition || currentChapter().id !== 'upyr') return beats;
    return beats.flatMap(beat => beat.id === 'upyr-elder' ? [beat, ...testerReward] : [beat]);
  }
-@@ -132,7 +131,7 @@
+@@ -132,7 +132,7 @@
    }});
  }
  
@@ -383,16 +385,18 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
    document.documentElement.lang = language;
    document.body.classList.toggle('player-mode',playerMode);
    document.title = t('Невідспівані — майстерня сцен','The Unmourned — scene workshop');
-@@ -154,7 +153,7 @@
+@@ -154,7 +154,9 @@
    app.querySelectorAll('.music-review audio').forEach(player=>player.addEventListener('play',()=>{app.querySelectorAll('.music-review audio').forEach(other=>{if(other!==player)other.pause();});audio.setMuted(true).then(updateSoundButton);}));
    mountDebugControls();
    updateSoundButton();
 -  if(menu)renderMenu();else renderBeat();
-+  if(library)renderLibrary(libraryId, libraryEarly);else if(menu)renderMenu();else renderBeat();
++  if(library)return renderLibrary(libraryId, libraryEarly);
++  if(menu)return renderMenu();
++  return renderBeat();
  }
  function updateSoundButton() {
    const enabled=soundStarted&&!audio.muted,button=app.querySelector('[data-action="audio"]');
-@@ -287,8 +286,7 @@
+@@ -287,8 +289,7 @@
    if(visual==='rusalka-dive')audio.sound('dive');
    let text=translated(beat.text);
    if(quizRetry&&beat.id==='mountain-show-call')text=t('О, готовий зіграти знову?','Oh, ready to play again?');
@@ -402,7 +406,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
    if(beat.action==='approach-manivets'){startFreeMap('clearing',[{id:'manivets',selector:'.manivets-map',...CLEARING_MANIVETS,label:names('manivets')}],CLEARING_TRAINING_POST,()=>{busy=false;transitionTo(nextBeat);});return;}
    if(beat.action==='thaw-and-ascend'){startMountainThaw();return;}
    if(beat.action==='approach-garden-midpoint'){startGardenEntry();return;}
-@@ -313,7 +311,6 @@
+@@ -313,7 +314,6 @@
      if(beatIndex<chapterBeats().length-1)beatIndex++;
      else {
        chapterIndex=Math.min(CHAPTERS.length-1,chapterIndex+1);beatIndex=0;
@@ -410,7 +414,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
      }
      await renderBeat();
      if(leavingIntro&&!reducedMotion&&mode==='scene')app.querySelector('.scene-stage').classList.add('scene-enter');
-@@ -420,7 +417,7 @@
+@@ -420,7 +420,7 @@
      battle=mountSceneBattle(stage.firstElementChild,{enemy:beat.enemy,language,unlocks,spriteMode,shieldArt:useApprovedShield ? APPROVED_CHARACTER_ART.luckyGuard : PREVIOUS_LUCKY_GUARD,onSound:type=>audio.sound(type),onVictory:()=>{defeatedEnemies.add(beat.enemy);busy=false;nextBeat();},onDefeat:()=>returnFromDefeat(beat.enemy)});setBattleDebugEnabled(true);return;
    }
    if(beat.action==='approach-smith'){startNPCApproach(translated(beat.text),true);return;}
@@ -419,7 +423,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
    if(['movement','approach'].includes(beat.action)){startMovement(beat.action==='approach');return;}
    nextBeat();
  }
-@@ -476,39 +473,66 @@
+@@ -476,39 +476,68 @@
    approachedNPCs.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];
    restoreEarlierVictories(index);
    // Direct review includes the equipment earned in preceding story chapters.
@@ -434,11 +438,14 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
 +  stage.innerHTML=`<div class="star-title-background"></div><small class="title-release-label">Beta 3</small><div class="preview-title-menu"><h2>${t('Невідспівані','The Unmourned')}</h2><p>${t('Прах над Десною','Ashes over the Desna')}</p><div class="title-menu-options"><button data-menu="start">${t('Почати гру','Start game')} <span>→</span></button><button data-menu="library" aria-disabled="${!completed}">${t('Бібліотека','Library')} <span>${completed?'→':'♙'}</span></button></div><p class="menu-hint" aria-live="polite">${completed?t('Доступ відкрито після проходження.','Unlocked after completing the journey.'):t('Бібліотека відкриється після проходження.','The library opens after you complete the game.')}</p></div>`;
    titleBackground=mountStarTitleBackground(stage.querySelector('.star-title-background'),{visibilityHost:stage});
    stage.querySelectorAll('[aria-disabled="true"]').forEach(button=>{button.title=t('Ця опція стане доступна після проходження гри.','This option becomes available after completing the game.');button.addEventListener('focus',()=>stage.querySelector('.menu-hint').textContent=button.title);});
-   stage.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',()=>{
+-  stage.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',()=>{
++  stage.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',async ()=>{
      if(button.getAttribute('aria-disabled')==='true'){stage.querySelector('.menu-hint').textContent=button.title;return;}
      if(button.dataset.menu==='library'){renderLibrary();return;}
 -    newGamePlus=button.dataset.menu==='plus';riddlesSolved=0;quizRetry=false;rockHintSeen=false;unlocks=newGamePlus?{lucky:true,tail:true,heal:true,weight:true,charm:true}:{lucky:false,tail:false,heal:false,weight:false,charm:false};approachedNPCs.clear();defeatedEnemies.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];chapterIndex=newGamePlus?CHAPTERS.findIndex(chapter=>chapter.id==='lucky-gift'):0;restoreEarlierVictories(chapterIndex);beatIndex=0;renderBeat();
-+    riddlesSolved=0;quizRetry=false;rockHintSeen=false;unlocks=chapterEquipment(0);approachedNPCs.clear();defeatedEnemies.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];chapterIndex=0;restoreEarlierVictories(chapterIndex);beatIndex=0;renderBeat();
++    if (!await fadeOutTitle(app)) return;
++    riddlesSolved=0;quizRetry=false;rockHintSeen=false;unlocks=chapterEquipment(0);approachedNPCs.clear();defeatedEnemies.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];chapterIndex=0;restoreEarlierVictories(chapterIndex);beatIndex=0;
++    await revealOpening(app, renderBeat, t('Завантаження…','Loading…'));
    }));
  }
 -function libraryArt(id, early=false) {
@@ -506,7 +513,7 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
  }
  app.addEventListener('click',event=>{
    if(!event.target.closest('[data-action=audio],.music-review'))unlockSound();
-@@ -525,7 +549,13 @@
+@@ -525,12 +554,25 @@
    if(action==='previous'&&beatIndex>0){cleanup();beatIndex--;renderBeat();}
    if(action==='replay'){cleanup();approachedNPCs.clear();beatIndex=0;if(currentChapter().id==='mountain'){riddlesSolved=0;quizRetry=false;}renderBeat();}
    if(action==='menu')renderMenu();
@@ -521,12 +528,19 @@ diff --git a/src/scene-workshop.js b/src/scene-workshop.js
    if(action==='audio'){app.querySelectorAll('.music-review audio').forEach(player=>player.pause());const shouldMute=soundStarted&&!audio.muted;soundStarted=true;audio.setMuted(shouldMute).then(updateSoundButton);}
  });
  function unlockSound(){if(!soundStarted){soundStarted=true;audio.unlock().then(updateSoundButton);}}
-@@ -533,4 +563,4 @@
+ document.addEventListener('keydown',event=>{
++  if (app.inert) return;
    if(['Space','Enter','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)&&!event.repeat&&mode==='scene'&&!busy&&!event.target.closest('select,input,textarea,a')&&(!event.target.closest('button')||event.target.closest('.dialogue-advance'))){event.preventDefault();unlockSound();advance();}
  });
  window.addEventListener('pagehide',()=>{cleanup();audio.destroy();});
 -shell({menu:playerMode && query.get('start') !== '1'});
-+shell({menu:playerMode && query.get('start') !== '1', library:query.get('view')==='library' && (completed || !playerMode)});
++const openCampaign = () => shell({menu:playerMode && query.get('start') !== '1', library:query.get('view')==='library' && (completed || !playerMode)});
++if (playerMode && query.get('start') === '1' && !query.has('view')) {
++  void revealOpening(app, openCampaign, t('Завантаження…','Loading…'));
++} else {
++  openCampaign();
++}
++document.documentElement.classList.remove('campaign-boot');
 diff --git a/src/star-title-background.css b/src/star-title-background.css
 --- a/src/star-title-background.css
 +++ b/src/star-title-background.css
@@ -550,6 +564,22 @@ diff --git a/src/star-title-background.css b/src/star-title-background.css
  }
  .star-title-background__poster,
  .star-title-background__video {
+@@ -90,3 +86,15 @@
+ @media(prefers-reduced-motion:reduce) {
+   .star-title-background__video { display:none;transition:none; }
+ }
++
++.title-fade {
++  position: fixed;
++  inset: 0;
++  z-index: 2147483647;
++  display: grid;
++  place-items: center;
++  background: #000;
++  color: #c4c8bf;
++  font: 14px "Desna Roboto", sans-serif;
++  touch-action: none;
++}
 diff --git a/src/star-title-background.js b/src/star-title-background.js
 --- a/src/star-title-background.js
 +++ b/src/star-title-background.js
@@ -616,4 +646,99 @@ diff --git a/src/title-screen.css b/src/title-screen.css
 +  color: #eee7d8;
 +  font: 500 1rem "Desna Roboto Condensed", sans-serif;
 +  text-underline-offset: 3px;
++}
+diff --git a/play.html b/play.html
+--- a/play.html
++++ b/play.html
+@@ -1,2 +1,2 @@
+ <!doctype html>
+-<html lang="uk" data-ui-font="heritage" data-mode="player"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101813"><title>Невідспівані: Прах над Десною</title></head><body><div id="scene-workshop"></div><script type="module" src="/src/scene-workshop.js"></script></body></html>
++<html lang="uk" data-ui-font="heritage" data-mode="player" class="campaign-boot"><head><style>html.campaign-boot { background: #000; }</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101813"><title>Невідспівані: Прах над Десною</title></head><body><div id="scene-workshop"></div><script type="module" src="/src/scene-workshop.js"></script></body></html>
+diff --git a/src/main.js b/src/main.js
+--- a/src/main.js
++++ b/src/main.js
+@@ -16,6 +16,7 @@
+ import "./ui-fonts.css";
+ import { mountTitleScreen } from "./title-screen.js";
+ import "./immersive.css";
++import { fadeOutTitle, removeTitleFade } from './title-transition.js';
+ 
+ const $ = (selector) => document.querySelector(selector);
+ applyInterfaceCopy();
+@@ -261,11 +262,12 @@
+   $(".objective").textContent=t.objective;
+   feedback("");
+ }
+-$("#start-button").addEventListener("click",()=>{
++$("#start-button").addEventListener("click",async ()=>{
+   if(loadFailed){location.reload();return;} if(!ready)return;
+   // The public start button enters the full campaign. Keep the earlier clearing
+   // prototype available for comparison with ?legacy=1.
+   if(new URLSearchParams(location.search).get('legacy') !== '1'){
++    if (!await fadeOutTitle($('#app'))) return;
+     location.assign(`./play.html?lang=${UI_PREFERENCES.language}&chapter=intro&start=1`);
+     return;
+   }
+@@ -288,6 +290,12 @@
+   event.preventDefault();if(screen!=="world")return;
+   stopWalking();screen="title";audio.setMode("title");pauseDialog.close();updatePause();$("#game-screen").hidden=true;$("#title-screen").hidden=false;$("#start-button").focus();
+ });
++window.addEventListener('pageshow', event => {
++  if (event.persisted && $('#app').inert) {
++    removeTitleFade($('#app'));
++    $('#start-button').focus({preventScroll:true});
++  }
++});
+ function onBlur(){stopWalking();}
+ function onVisibility(){stopWalking();updatePause();}
+ window.addEventListener("blur",onBlur);document.addEventListener("visibilitychange",onVisibility);
+diff --git a/src/title-transition.js b/src/title-transition.js
+new file mode 100644
+--- /dev/null
++++ b/src/title-transition.js
+@@ -0,0 +1,45 @@
++function titleFade() {
++  let curtain = document.querySelector('.title-fade');
++  if (!curtain) {
++    curtain = document.createElement('div');
++    curtain.className = 'title-fade';
++    document.body.append(curtain);
++  }
++  return curtain;
++}
++
++async function animateOpacity(curtain, keyframes, duration) {
++  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && curtain.animate) {
++    await curtain.animate(keyframes, {duration, easing:'ease-in-out'}).finished;
++  }
++}
++
++export async function fadeOutTitle(host) {
++  if (host.inert) return false;
++  host.inert = true;
++  await animateOpacity(titleFade(), [{opacity:0}, {opacity:1, offset:0.86}, {opacity:1}], 560);
++  return true;
++}
++
++export function removeTitleFade(host) {
++  document.querySelector('.title-fade')?.remove();
++  host.inert = false;
++}
++
++export async function revealOpening(host, render, loadingLabel) {
++  const curtain = titleFade();
++  host.inert = true;
++  curtain.setAttribute('role', 'status');
++  const loading = setTimeout(() => { curtain.textContent = loadingLabel; }, 1500);
++  try {
++    await render();
++    clearTimeout(loading);
++    curtain.textContent = '';
++    await animateOpacity(curtain, [{opacity:1}, {opacity:0}], 420);
++  } finally {
++    clearTimeout(loading);
++    removeTitleFade(host);
++    const next = host.querySelector('[data-asset-retry]') || host.querySelector('.scene-stage');
++    next?.focus({preventScroll:true});
++  }
 +}
