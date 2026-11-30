@@ -86,6 +86,7 @@ jobs:
           sparse-checkout: |
             releases/beta3-testing1-20261106
             releases/mobile-test
+            releases/beta3-epilogue
           sparse-checkout-cone-mode: true
 
       - name: Restore and verify Beta 3 source
@@ -96,11 +97,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node "$release/source-overlay.mjs" apply beta2-fixes-bundle/releases/beta2-bugfix-20261106b/restore-beta2-bugfix.mjs beta2-source "$release/source-overlay.json.gz"
 
+      - name: Prepare updated Beta 3 gallery and epilogue
+        run: |
+          update=current-release/releases/beta3-epilogue
+          cp -a --reflink=auto beta2-source beta3-source
+          git apply --directory=beta3-source "$update/game.patch"
+          cp -R "$update/art/." beta3-source/public/assets/scenes/beta3/
+
       - name: Build Beta 3 and the separate Stas testing route
         run: |
           release=current-release/releases/beta3-testing1-20261106
-          node "$release/build-routes.mjs" beta2-source _site/beta2 new-routes "$release/stas-card.png"
-          node "$release/verify-and-install.mjs" _site new-routes "$release/live-beta2-release-manifest.json" "$release/expected-build.json"
+          node "$release/build-routes.mjs" beta3-source _site/beta2 new-routes "$release/stas-card.png"
+          node "$release/verify-and-install.mjs" _site new-routes "$release/live-beta2-release-manifest.json" current-release/releases/beta3-epilogue/expected-build.json
 
       - name: Build the separate Mobile Test encounter
         run: |

@@ -1,0 +1,619 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -19,7 +19,7 @@
+         data-title-variant="unmourned"
+         aria-labelledby="game-title"
+       >
+-        <div class="start-screen__art" aria-hidden="true"></div>
++        <div class="start-screen__art star-title-background" aria-hidden="true"></div>
+         <small class="title-release-label">Beta 3</small>
+         <nav class="title-language" aria-label="Налаштування / Settings"><button type="button" data-language="uk" aria-pressed="true">УКР</button><span aria-hidden="true">/</span><button type="button" data-language="en" aria-pressed="false">ENG</button><button type="button" id="title-audio-toggle" aria-label="Увімкнути музику" aria-pressed="false">♪</button></nav>
+         <div class="start-screen__content">
+diff --git a/src/character-art.js b/src/character-art.js
+--- a/src/character-art.js
++++ b/src/character-art.js
+@@ -9,6 +9,26 @@
+ 
+ export const PREVIOUS_LUCKY_GUARD = 'scenes/v3/lucky-shield.png';
+ 
++export const LIBRARY_PORTRAITS = {
++  hero: 'battle/hero-v1.png',
++  lucky: APPROVED_CHARACTER_ART.luckyGuard,
++  blud: 'scenes/designs/blud.png',
++  rusalka: 'scenes/designs/rusalka.png',
++  smith: 'scenes/designs/smith.png',
++  upyr: APPROVED_CHARACTER_ART.upyr,
++  upyrGuard: 'scenes/v5/upyr-guard-hostile.webp',
++  manivets: APPROVED_CHARACTER_ART.manivets,
++  vodianyk: APPROVED_CHARACTER_ART.vodianyk,
++};
++
++// Isolated from character-explorations-v1 (seven figures), main-cast-v3 (smith)
++// and the first original grandfather-states-v1 game sheet (left pose).
++// The guard descends from the archived Revenant study's original-reference.
++export const LIBRARY_EARLY_ART = Object.fromEntries(
++  ['hero', 'lucky', 'blud', 'rusalka', 'lesovyk', 'apprentice', 'upyr', 'smith', 'grandfather', 'upyrGuard']
++    .map(id => [id, `scenes/beta3/library/${id}.webp`]),
++);
++
+ export const CHARACTER_ART_STUDIES = Object.freeze({
+   upyrOtherworldly: 'scenes/enemies-v8/upyr-otherworldly.webp',
+   upyrPowerlifter: 'scenes/enemies-v6/upyr-powerlifter.webp',
+diff --git a/src/content/campaign-scenes.js b/src/content/campaign-scenes.js
+--- a/src/content/campaign-scenes.js
++++ b/src/content/campaign-scenes.js
+@@ -15,8 +15,7 @@
+   deadline: 'dawn', realTimer: false, heroHp: 3, abilityUsesPerBattle: 1,
+   riddleAnswersRequired: 5, riddleErrorsResetProgress: true, riddleQuestionSeconds: 5,
+   healingSkipsAttack: false, healingSkipsGuard: false, healingAllowsEnemyStrike: false,
+-  unlockAfterCompletion: ['new-game-plus', 'library'],
+-  newGamePlusUnlocks: { lucky: true, tail: true, heal: true, weight: true, charm: true },
++  unlockAfterCompletion: ['library'],
+ };
+ 
+ export const CHAPTERS = [
+@@ -119,7 +118,7 @@
+     beat('ending-ashes', 'narrator', '', '', 'altar', { action: 'approach-altar' }),
+     beat('ending-grandfather', 'grandfather', 'Оце мій онук!', 'That’s my grandson!', 'altar-rest', { pose: 'grandfather-thumbs-up' }),
+     beat('ending-lucky', 'lucky', 'Вітаю. Ти упокоїв свого діда, і він не став злим привидом. Непогано для першої прогулянки.', 'Congratulations. You laid your grandfather to rest, and he didn’t become an angry ghost. Not bad for a first outing.', 'lucky-finale'),
+-    beat('ending-unlocks', 'lucky', 'Тепер доступні Нова гра+ та Бібліотека. Можеш повернутися з усіма талісманами або познайомитися з історіями персонажів.', 'New Game+ and the Library are now available. Return with every talisman, or discover the stories behind the characters.', 'lucky-finale', { action: 'completion' }),
++    beat('ending-unlocks', 'lucky', 'Тепер тобі доступна бібліотека. Зазирни туди — побачиш, якими ми були на перших ескізах.', 'The library is open to you now. Take a look and see how we appeared in the first sketches.', 'lucky-finale', { action: 'completion' }),
+   ]),
+   chapter('credits', 'Дякую за проходження', 'Thank you for playing', 'Бейсбол, квіти та справжня місія.', 'Baseball, flowers, and the real mission.', [
+     beat('credits-sunrise', 'narrator', 'Дякую за проходження. Ви встигли до світанку.', 'Thank you for playing. You made it before dawn.', 'sunrise'),
+@@ -129,17 +128,9 @@
+     beat('credits-continue', 'narrator', 'Далі буде…', 'To be continued…', 'sequel'),
+   ]),
+   chapter('menu', 'Повернення', 'Return', 'Новий забіг або бібліотека персонажів.', 'Another journey, or the character library.', [
+-    beat('menu-return', 'narrator', 'Нова гра+ починається з усіма талісманами. У бібліотеці — персонажі, їхні ранні образи та фольклорні джерела.', 'New Game+ begins with every talisman. The Library contains characters, their early designs, and folklore sources.', 'menu'),
++    beat('menu-return', 'narrator', 'У бібліотеці — персонажі, їхні ранні образи та фольклорні джерела.', 'The Library contains characters, their early designs, and folklore sources.', 'menu'),
+   ]),
+ ];
+-
+-export const NG_PLUS_DIALOGUES = {
+-  lucky: pair('Знову ти? Усі талісмани вже з тобою. Цього разу пояснювати не буду.', 'You again? You already have every talisman. No explanations this time.'),
+-  smith: pair('Знову прийшов? Гиря ж у тебе є. Про квіти Русалці не кажи.', 'Back again? You already have the weight. Don’t tell the rusalka about the flowers.'),
+-  rusalka: pair('Знову ти? І з гирею. Гаразд, цього разу без розминки.', 'You again? With the weight, too. Fine, no warm-up this time.'),
+-  lesovyk: pair('Вітаю з поверненням. Учень уже знає дорогу, а ти — відповіді. Проходьте.', 'Welcome back. My apprentice knows the way, and you know the answers. Go ahead.'),
+-  apprentice: pair('Я вже поруч. Допомога, як і раніше, один раз за бій.', 'I’m right here. My help is still once per battle.'),
+-};
+ 
+ // Short original quiz prompts, ordered from recognition to a simple logic puzzle.
+ // Five seconds per prompt; these are game questions, not folklore quotations.
+@@ -181,23 +172,25 @@
+ const original = pair('Авторський персонаж гри; етнографічний прототип не заявлений.', 'Original game character; no ethnographic prototype claimed.');
+ 
+ export const LIBRARY_ENTRIES = [
+-  { id: 'hero', name: SPEAKERS.hero, folklore: original, adaptation: pair('Онук із глечиком праху. Його подорож поєднує сімейну втрату, абсурдні зустрічі та повернення діда до пращурів.', 'A grandson carrying an urn. His journey combines family loss, absurd encounters, and his grandfather’s return to the ancestors.'), source: null },
+-  { id: 'lucky', name: SPEAKERS.lucky, folklore: original, adaptation: pair('Метелик-провідник, коментатор і наставник. Великий образ — для інтро, чібі — для мапи. Суперблок захищає раз за бій.', 'A moth guide, commentator, and mentor. His large form appears in the intro; the chibi form on the map. His superblock protects once per battle.'), source: null },
++  { id: 'hero', name: SPEAKERS.hero, folklore: original, adaptation: pair('Онук несе дідовий прах до родового кургану над Десною. Біля тренувальної груші на галявині він згадує, як учився битися. У дорозі йому стає в пригоді й спостережливість. Саме герой помічає, що стежка, яку радить Манівець, веде просто в болото.', 'The grandson carries his grandfather’s ashes to the family burial mound above the Desna. A training bag in the glade reminds him where he learned to fight. He also has an eye for his surroundings. When Wayward offers directions, the grandson spots the bog at the end of the path.'), source: null },
++  { id: 'lucky', name: SPEAKERS.lucky, folklore: original, adaptation: pair('Лакі починає подорож із двох новин і жарту про глечик. Метелик пам’ятає, де герой учився битися, летить попереду над Десною і береться тлумачити все, що бачить. Після зустрічі з Манівцем обіцяє прикрити малого крилами. Його суперблок рятує від одного удару за бій.', 'Lucky opens the journey with two pieces of news and a joke about the urn. The moth remembers the grandson’s old training ground, flies ahead along the Desna, and has an opinion about everything they see. After they meet Wayward, he offers to shelter the kid under his wings. His superblock stops one blow per battle.'), source: null },
+   { id: 'blud', name: SPEAKERS.blud,
+     folklore: pair('У записах знайомий ліс раптом стає чужим: людина ходить колами й не знаходить дороги.', 'In the records, a familiar forest becomes disorienting: people walk in circles and cannot find their way.'),
+-    adaptation: pair('У грі це видимий супротивник біля мосту, який підманює героя пальцем. Його зовнішність і бій — наша інтерпретація.', 'In the game, a visible opponent by the bridge beckons the hero. His appearance and battle are our interpretation.'), source: source('1099–1100', 8) },
++    adaptation: pair('Блуд чекає біля мосту. Герой бачить переправу, та Блуд обіцяє, що навіть після цілої ночі ходьби на світанку він знову стоятиме тут. Здатність збити людину зі шляху визначила і місце зустрічі, і роль Манівця, який заманює подорожніх у трясовину ще на підході до мосту.', 'Blud waits by a bridge. The crossing is in plain sight, yet he promises the grandson could walk all night and still be standing on the same spot at dawn. That idea of losing one’s way shaped both the encounter and the role of his servant Wayward, who lures travellers toward the bog before they reach the bridge.'), source: source('1099–1100', 8) },
+   { id: 'rusalka', name: SPEAKERS.rusalka,
+     folklore: pair('Місцеві оповіді описують дівчат із розпущеним волоссям, у вінках, біля води чи в лісі; зустрічі вважали небезпечними.', 'Local accounts describe girls with loose hair and wreaths near water or in forests; encounters were considered dangerous.'),
+-    adaptation: pair('Риб’ячий хвіст, комедійна сцена з Ковалем і бойовий талісман — авторська фантазія. Джерело не задає наш дизайн русалки.', 'The fish tail, comedy with the blacksmith, and battle talisman are original fantasy. The source does not prescribe our rusalka’s design.'), source: source('1093–1094', 2) },
++    adaptation: pair('Русалка тримає переправу на Десні. Спершу хвостом відкидає героя на берег, а коли Коваль береться за залицяння, одним махом відправляє назад обох. Гиря допомагає героєві втриматися на пірсі. Після бою Русалка дарує йому талісман свого удару й пірнає у воду.', 'The Rusalka holds the river crossing. She sends the grandson flying ashore with her tail. When the blacksmith tries flirting, one sweep sends them both back. His kettlebell finally gives the grandson enough weight to stay on the pier. After their fight, she gives him a talisman bearing her tail strike and dives back into the Desna.'), source: source('1093–1094', 2) },
+   { id: 'lesovyk', name: SPEAKERS.lesovyk,
+     folklore: pair('Згадки скупі: лісовиком застерігали від походів углиб лісу.', 'Accounts are sparse: the forest spirit warned people away from the deep forest.'),
+-    adaptation: pair('Бар’єр, перевірка загадками й Учень додані для гри. Загадки взяті з авторського набору про природу й побут.', 'The barrier, riddles, and apprentice were added for the game. The riddles come from our own nature-and-everyday-life set.'), source: source('1095', 4) },
+-  { id: 'smith', name: SPEAKERS.smith, folklore: original, adaptation: pair('Самовпевнений помічник. Його «талісман» виявляється 100-кілограмовою гирею. Комедійні портрети не змінюють основний спрайт.', 'An overconfident helper whose “talisman” turns out to be a 100-kilogram weight. His comic portraits do not replace his normal sprite.'), source: null },
+-  { id: 'apprentice', name: SPEAKERS.apprentice, folklore: original, adaptation: pair('Учень Лісовика розвіює бар’єр і раз за бій повністю лікує героя без втрати атаки й захисту цього ходу.', 'The forest spirit’s apprentice dispels the barrier and fully heals the hero once per battle, without spending that turn’s attack or guard.'), source: null },
++    adaptation: pair('Лісовик перегородив стежку до кургану, щоб Упир не скривдив подорожніх. Переконавшись, що герой не відступить, він кличе Учня принести апаратуру. Лісова галявина стає телестудією, а Лісовик веде вікторину з п’яти запитань. Правильні відповіді переконують його відкрити шлях.', 'The Forest Spirit bars the path to the mound to keep travellers safe from the Upyr. When the grandson refuses to turn back, the spirit calls his apprentice to fetch the equipment. Their woodland clearing becomes a TV studio, with the Forest Spirit hosting a five-question quiz. The grandson’s answers persuade him to open the path.'), source: source('1095', 4) },
++  { id: 'smith', name: SPEAKERS.smith, folklore: original, adaptation: pair('Коваль працює в кузні біля переправи й попереджає героя, щоб той не нахилявся до води. Щойно мова заходить про Русалку, він береться особисто її зачарувати. Обоє летять назад до кузні. Тоді Коваль знаходить дієвіший аргумент — 100-кілограмову гирю, за яку можна вчепитися під час удару хвостом.', 'The blacksmith works by the crossing and warns the grandson about leaning over the water. Once he hears about the Rusalka, he insists on charming her himself. The two land back at the forge. His next idea works better. A hundred-kilo kettlebell gives the grandson something to hang on to when her tail comes around.'), source: null },
++  { id: 'apprentice', name: SPEAKERS.apprentice, folklore: original, adaptation: pair('Учень прибігає на поклик Лісовика й допомагає розпочати лісове телешоу. Після вікторини саме він розвіює бар’єр на стежці до Упиря. Відтоді герой може раз за бій покликати його на допомогу. Учень відновлює все здоров’я, і в героя лишається час на удар і захист.', 'The apprentice answers his teacher’s call and helps set up the woodland quiz show. When the quiz ends, he is the one who dispels the barrier on the path to the Upyr. From then on the grandson can call him into battle once per fight. His healing restores full health and leaves time to strike and guard.'), source: null },
++  { id: 'upyrGuard', name: SPEAKERS.upyrGuard, folklore: original,
++    adaptation: pair('На крижаній стежці до Лісовика незнайомець чемно пропонує понести глечик. Коли герой відмовляє, той розкриває наказ Упиря — привести і онука, і діда. Його довгі руки та подертий плащ походять з одного з ранніх малюнків самого Упиря. Згодом цей силует дістав окрему роль вартового.', 'On the icy path to the Forest Spirit, a stranger politely offers to carry the urn. When the grandson declines, the stranger reveals his master’s orders to bring him both grandson and grandfather. The long arms and ragged cloak came from an early drawing of the Upyr himself. That silhouette later took on a separate role as his retainer.'), source: null },
+   { id: 'upyr', name: SPEAKERS.upyr,
+     folklore: pair('Окремий опис упиря в перевіреній статті не знайдено. Потрібне додаткове джерело перед фольклорним описом.', 'No separate description of the upyr was found in the verified article. An additional source is needed before adding a folklore description.'),
+-    adaptation: pair('Спершу зігнутий старець у капюшоні, потім велика відкрита форма. Це один бій із двома фазами по 2 HP.', 'First a hunched hooded elder, then a large revealed form. This is one battle with two phases of 2 HP each.'), source: null, sourceStatus: 'needs-additional-source' },
+-  { id: 'grandfather', name: SPEAKERS.grandfather, folklore: original, adaptation: pair('Медіум із родини героя. Умова «до світанку», глечик і веселий привид із піднятим пальцем — сюжет гри, не переказ етнографічного обряду.', 'A medium in the hero’s family. The dawn deadline, urn, and cheerful thumbs-up ghost belong to the game’s story, not an ethnographic ritual.'), source: null },
+-  { id: 'manivets', name: pair('Манівець', 'Wayward'), folklore: original, adaptation: pair('Прихвостень Блуда. Його роздвоєний комір-дороговказ і руки пропонують протилежні напрямки. Берестяна маска приховує наміри провідника. Манівець — наша назва й авторський образ.', 'A retainer of Blud. His forked waymarker collar and hands offer opposite directions. A birch-bark mask conceals the guide’s intentions. Wayward is our original name and character design.'), source: null, hasVariant: false },
+-  { id: 'vodianyk', name: pair('Водяник', 'Vodianyk'), folklore: pair('Цей запис поки описує лише ігрову версію. Окремий етнографічний опис додамо з перевіреним джерелом.', 'This entry currently describes the game version only. A separate ethnographic account will be added with a verified source.'), adaptation: pair('Охоронець затопленого млина й прихвостень Русалки. Важкий уламок жорна, сітка та широка долоня-шлюз роблять його незрушною перепоною. Підпорядкування Русалці й костюм — авторська інтерпретація.', 'The keeper of the drowned mill and a retainer of the Rusalka. A heavy millstone fragment, netting, and a broad gate-like palm make him an immovable obstacle. His allegiance to the Rusalka and costume are our original interpretation.'), source: null, hasVariant: false },
++    adaptation: pair('Біля кургану Упир зізнається, що крига на пагорбі — його прокляття. Наступною має замерзнути Десна, а за нею і Чернігів. Під час бою Упир б’є посохом об землю. Після його поразки крига відступає й відкривається шлях до старої вишні та родинного вівтаря.', 'At the burial mound the Upyr claims the ice on the hill as his own curse. Next, he says, the Desna will freeze, and then Chernihiv. During the fight he strikes the ground with his staff. Once he falls, the ice recedes and the way opens to an old cherry tree and the family altar.'), source: null, sourceStatus: 'needs-additional-source' },
++  { id: 'grandfather', name: SPEAKERS.grandfather, folklore: original, adaptation: pair('За життя дід був медіумом. Після смерті в онука лишилася одна ніч, щоб розвіяти його прах біля родового кургану. Глечик проходить із героєм усю дорогу, навіть коли Прихвостень Упиря пропонує його понести. Біля вівтаря під вишнею дід востаннє з’являється перед онуком і піднімає великий палець.', 'The grandfather was a medium. After his death, his grandson has one night to scatter his ashes at the family mound. The urn stays in the grandson’s hands all the way, even when the Upyr’s retainer offers to carry it. At the altar beneath the cherry tree the grandfather appears one last time and gives him a thumbs-up.'), source: null },
++  { id: 'manivets', name: pair('Манівець', 'Wayward'), folklore: original, adaptation: pair('Манівець служить Блудові й чатує на роздоріжжі. Коли в нього питають дорогу, він указує за вільхи, просто в трясовину. Дві стрілки на його комірі розходяться в різні боки, а під берестяною маскою годі розгледіти вираз обличчя. Герой викриває обман ще до першого удару.', 'Wayward serves Blud at the crossroads. Travellers who ask directions get pointed past the alders, straight into the bog. The signposts on his collar point opposite ways, and his birch-bark mask hides his expression. The grandson catches him out before either throws a blow.'), source: null },
++  { id: 'vodianyk', name: pair('Водяник', 'Vodianyk'), folklore: pair('Цей запис поки описує лише ігрову версію. Окремий етнографічний опис додамо з перевіреним джерелом.', 'This entry currently describes the game version only. A separate ethnographic account will be added with a verified source.'), adaptation: pair('Водяник стереже затоплений млин і пірс на Десні. Русалка звеліла нікого не пропускати, тож перш ніж дійти до неї, герой має зустрітися з її вартовим. На плечі Водяник носить уламок жорна, на поясі — рибальську сітку. Навіть його широка піднята долоня нагадує заслін на воді.', 'Vodianyk guards the drowned mill and the pier on the Desna. The Rusalka has ordered him to turn everyone away, so the grandson must face the guard before he can reach her. He carries a broken millstone on his shoulder and wears a fishing net at his waist. Even his raised palm looks like a sluice gate.'), source: null },
+ ];
+diff --git a/src/content/vn-art.js b/src/content/vn-art.js
+--- a/src/content/vn-art.js
++++ b/src/content/vn-art.js
+@@ -1,7 +1,8 @@
+ // Local visual-novel iteration. The grandfather study and river hybrid remain
+ // review-only; they never replace the existing briefing diagrams or farewell.
+ export const VN_ART = Object.freeze({
+-  title: 'scenes/vn-v1/star-slayers.png',
++  title: 'scenes/beta3/star-survivor-v2.webp',
++  titlePortrait: 'scenes/beta3/star-survivor-portrait-v2.webp',
+   pond: 'scenes/vn-v1/pond-survivor.png',
+   bridge: 'scenes/vn-v1/bridge-travel.png',
+   boxing: 'scenes/bugfix-v1/boxing-child-memory-v3.png',
+@@ -11,7 +12,10 @@
+   apprenticeSalute: 'scenes/quiz-v1/apprentice-salute.png',
+   showPoint: 'scenes/beta3/host-point.webp',
+   barrierBreak: 'scenes/beta3/barrier-break.webp',
+-  endingSunrise: 'scenes/beta3/ending-sunrise.webp',
++  endingSunrise: 'scenes/beta3/credits-v2/sunrise.webp',
++  creditsProposal: 'scenes/beta3/credits-v2/proposal.webp',
++  creditsBaseball: 'scenes/beta3/credits-v2/baseball.webp',
++  creditsSequel: 'scenes/beta3/credits-v2/sequel.webp',
+   upyrMap: 'scenes/beta3/upyr-map.webp',
+   quizStudio: 'scenes/quiz-v1/quiz-studio.png',
+   quizFailure: 'scenes/quiz-v1/quiz-failure.png',
+diff --git a/src/scene-assets.js b/src/scene-assets.js
+--- a/src/scene-assets.js
++++ b/src/scene-assets.js
+@@ -1,4 +1,4 @@
+-import { APPROVED_CHARACTER_ART, PREVIOUS_LUCKY_GUARD } from './character-art.js';
++import { APPROVED_CHARACTER_ART, PREVIOUS_LUCKY_GUARD, LIBRARY_PORTRAITS, LIBRARY_EARLY_ART } from './character-art.js';
+ import { VN_ART } from './content/vn-art.js';
+ 
+ // Every future reveal within a location belongs here, not just its opening frame.
+@@ -35,10 +35,8 @@
+     'map-sprites/elder-idle-v1.png', 'map-sprites/apprentice-idle-v1.png', 'map-sprites/upyr-idle-v1.png',
+     VN_ART.upyrMap, VN_ART.barrierBreak, 'scenes/beta3/upyr-battle.webp', 'scenes/beta3/upyr-staff-strike.webp', 'studies/upyr-phases-20261105/seal-hexagram-v2.png', 'scenes/v3/altar-map.png'],
+   garden: [moth, portrait, 'battle/hero-v1.png', 'scenes/garden-map-v3.png', 'scenes/bugfix-v1/garden-flowers.png', 'scenes/v3/altar-map.png'],
+-  credits: ['scenes/garden-map-v3.png', moth, 'scenes/v3/mountain-battle.png', VN_ART.endingSunrise,
+-    'scenes/credits-proposal-v1.png', 'scenes/credits-baseball-v1.png'],
+-  library: [moth, portrait, allies, ...Object.values(APPROVED_CHARACTER_ART), 'battle/hero-v1.png', 'scenes/grandfather-states-v1.png',
+-    ...['cast-first','cast-full','blud','blud-early','rusalka','rusalka-early','upyr','upyr-early','smith'].map(name => `scenes/designs/${name}.png`)],
++  credits: [VN_ART.endingSunrise, VN_ART.creditsProposal, VN_ART.creditsBaseball, VN_ART.creditsSequel],
++  library: [allies, 'scenes/grandfather-states-v1.png', ...Object.values(LIBRARY_PORTRAITS), ...Object.values(LIBRARY_EARLY_ART)],
+ };
+ export const SCENE_ASSETS = Object.fromEntries(Object.entries(groups).map(([key, files]) => [key, [...new Set(files)]]));
+ export const MAP_ASSET_GROUPS = new Set(['clearing', 'river', 'mountain', 'garden']);
+diff --git a/src/scene-visuals.js b/src/scene-visuals.js
+--- a/src/scene-visuals.js
++++ b/src/scene-visuals.js
+@@ -134,10 +134,11 @@
+       map('mountain');background='scenes/mountain-map-thawed-v2.png';body=`${mapHero()}<span class="summit-exit-target" aria-hidden="true"></span>`;break;
+     case 'altar': case 'altar-rest':
+       map('garden');body=`${mapHero()}<button class="altar-target" aria-label="${t('Вівтар','Altar')}"></button><div class="altar-urn-map"></div><div class="altar-ghost-map"></div><div class="ash-particles"></div><div class="ritual-smoke" aria-hidden="true"><i></i><i></i><i></i></div>`;break;
+-    case 'lucky-finale': case 'sequel': background='scenes/garden-map-v3.png'; style='intro';body=moth('large-moth');break;
++    case 'lucky-finale': background='scenes/garden-map-v3.png'; style='intro';body=moth('large-moth');break;
+     case 'sunrise': background=VN_ART.endingSunrise;style='credits';break;
+-    case 'baseball': background = 'scenes/credits-baseball-v1.png'; style = 'credits'; break;
+-    case 'proposal': background = 'scenes/credits-proposal-v1.png'; style = 'credits'; break;
++    case 'baseball': background = VN_ART.creditsBaseball; style = 'credits'; break;
++    case 'proposal': background = VN_ART.creditsProposal; style = 'credits'; break;
++    case 'sequel': background = VN_ART.creditsSequel; style = 'credits'; break;
+     case 'menu': background = 'title/ps2-allies-title-space-v1.png'; style = 'title'; break;
+     default: body = moth('large-moth'); style = 'intro';
+   }
+diff --git a/src/scene-vn.css b/src/scene-vn.css
+--- a/src/scene-vn.css
++++ b/src/scene-vn.css
+@@ -70,3 +70,38 @@
+ @media(max-width:650px) {
+   .scene-visual--novel .smith-dialogue-art {left:57%;bottom:18%;height:74%;max-width:115%;}
+ }
++
++/* The illustration gets the room above the actual dialogue or question panel. */
++.scene-stage:has(> .scene-visual--credits) {
++  display: grid;
++  grid-template-rows: minmax(0, 1fr) auto;
++}
++.scene-stage > .scene-visual--credits {
++  grid-row: 1;
++  position: relative;
++  inset: auto;
++  min-height: 0;
++  overflow: hidden;
++}
++.scene-stage:has(> .scene-visual--credits) > .dialogue-dock {
++  grid-row: 2;
++  position: relative;
++  inset: auto;
++}
++.scene-stage > .scene-visual--credits::before {
++  content: '';
++  position: absolute;
++  inset: -20px;
++  z-index: 0;
++  background: var(--scene-backdrop) center / cover;
++  filter: blur(20px) brightness(.38);
++}
++.scene-stage > .scene-visual--credits .scene-backdrop {
++  background-size: contain;
++  background-position: center;
++  background-repeat: no-repeat;
++  background-color: transparent;
++  transform: none;
++  filter: none;
++  animation: none;
++}
+diff --git a/src/scene-workshop.css b/src/scene-workshop.css
+--- a/src/scene-workshop.css
++++ b/src/scene-workshop.css
+@@ -920,10 +920,29 @@
+   max-width:310px;
+   margin:12px auto
+ }
++body:has(.library-stage) .scene-debug { display: none; }
+ .library-stage {
+   overflow:auto;
+   background:#cecfca;
+   aspect-ratio:16/12
++}
++body.player-mode:has(.library-stage) .scene-debug {
++  display:none
++}
++body.player-mode:has(.library-stage) .workshop-header {
++  top:max(6px, env(safe-area-inset-top))
++}
++.player-mode:has(.library-stage) .workshop-layout {
++  padding-top:calc(44px + env(safe-area-inset-top))
++}
++.player-mode .scene-stage.library-stage {
++  top:0;
++  transform:none;
++  width:min(100%, 1280px);
++  height:100%;
++  max-height:none;
++  aspect-ratio:auto;
++  overflow:auto
+ }
+ .scene-library {
+   color:#282e29;
+@@ -962,21 +981,33 @@
+   gap:25px;
+   align-items:center
+ }
++.library-figure {
++  min-width:0;
++  margin:0
++}
++.library-figure figcaption {
++  margin-top:10px;
++  text-align:center;
++  font-size:12px
++}
+ .library-art {
+   height:330px;
+   display:grid;
++  grid-template:minmax(0,1fr) / minmax(0,1fr);
+   place-items:center;
+   overflow:hidden
+ }
+ .library-art img {
+-  max-width:100%;
++  width:100%;
+   height:100%;
+   object-fit:contain;
+   mix-blend-mode:multiply
+ }
+-.library-art .sheet-sprite {
+-  width:100%;
+-  max-height:320px
++.library-art .library-ally, .library-art .grandfather-cell {
++  height:100%;
++  width:auto;
++  max-width:100%;
++  aspect-ratio:1
+ }
+ .library-copy h2 {
+   font:30px Georgia,serif;
+@@ -1002,23 +1033,6 @@
+ }
+ .library-copy .section-kicker {
+   color:#68775d
+-}
+-.library-copy>button {
+-  margin-top:15px
+-}
+-.library-cast {
+-  margin-top:20px;
+-  border-top:1px solid #a5aa9f;
+-  padding-top:15px;
+-  font-size:12px
+-}
+-.library-cast summary {
+-  cursor:pointer
+-}
+-.library-cast img {
+-  width:100%;
+-  margin-top:12px;
+-  display:block
+ }
+ .library-source {
+   font-size:10px;
+@@ -1834,7 +1848,7 @@
+     gap:15px
+   }
+   .library-art {
+-    height:280px
++    height:clamp(180px,34dvh,280px)
+   }
+   .library-copy h2 {
+     font-size:28px;
+diff --git a/src/scene-workshop.js b/src/scene-workshop.js
+--- a/src/scene-workshop.js
++++ b/src/scene-workshop.js
+@@ -17,13 +17,13 @@
+ import { luckyLoaderMarkup } from './lucky-loader.js';
+ import { SCENE_ASSETS, MAP_ASSET_GROUPS, assetGroupForScene } from './scene-assets.js';
+ import { mountStarTitleBackground } from './star-title-background.js';
+-import { CHAPTERS, SPEAKERS, RIDDLES, LIBRARY_ENTRIES, FOLKLORE_SOURCE, NG_PLUS_DIALOGUES } from './content/campaign-scenes.js';
++import { CHAPTERS, SPEAKERS, RIDDLES, LIBRARY_ENTRIES, FOLKLORE_SOURCE } from './content/campaign-scenes.js';
+ import { dialogueSkinMarkup } from './dialogue-skins.js';
+-import { sceneVisualMarkup, sceneAsset, sheetSprite, allyPortrait, grandfather, escapeHTML as esc } from './scene-visuals.js';
++import { sceneVisualMarkup, sceneAsset, allyPortrait, grandfather, escapeHTML as esc } from './scene-visuals.js';
+ import { mountSceneBattle } from './scene-battle-demo.js';
+ import { battleChoiceIcon } from './battle-icons.js';
+ import { characterStudies } from './character-studies.js';
+-import { APPROVED_CHARACTER_ART, PREVIOUS_LUCKY_GUARD } from './character-art.js';
++import { APPROVED_CHARACTER_ART, PREVIOUS_LUCKY_GUARD, LIBRARY_PORTRAITS, LIBRARY_EARLY_ART } from './character-art.js';
+ import { createAudio } from './audio.js';
+ import { RECORDED_MUSIC } from './content/recorded-music.js';
+ 
+@@ -39,7 +39,7 @@
+ // Workshop links may open a single frame without replaying the preceding fights.
+ if(!playerMode && query.has('beat'))beatIndex=Math.max(0,CHAPTERS[chapterIndex].beats.findIndex(beat=>beat.id===query.get('beat')));
+ let typingTimer, printed = 0, fullText = '', pendingTimer, transitionTimer, battle, sceneController, busy = false, mode = 'scene';
+-let completed = false, newGamePlus = false, soundStarted = false;
++let completed = false, soundStarted = false;
+ let riddlesSolved = 0, disposeMapSprites, titleBackground;
+ let rockHintSeen = false, resumeRockWalk, resumeQuizFailure, quizRetry = false;
+ const sceneImages = createAssetPreloader();
+@@ -72,14 +72,13 @@
+ const t = (uk,en) => language === 'en' ? en : uk;
+ const translated = value => value?.[language] ?? value?.uk ?? value ?? '';
+ const currentChapter = () => CHAPTERS[chapterIndex];
+-const ngPlusSkippedBeats = new Set(['movement-try','movement-enemy','lucky-gift-rule','rusalka-tail-gift','mountain-elder-refusal','mountain-barrier','mountain-return-to-elder','mountain-apprentice-salute','mountain-show-call','mountain-show-rules','mountain-apprentice']);
+ const testerEdition = playerMode && location.pathname.split('/').includes('testing-1');
+ const testerReward = [
+   {id:'stas-thanks', speaker:'lucky', visual:'lucky-finale', text:{uk:'Стасе, дякую за допомогу з тестуванням! Тримай свою нагороду.', en:'Stas, thanks for helping test the game! Here’s your reward.'}},
+   {id:'stas-card', speaker:'rusalka', visual:'stas-card', text:{uk:'Стасе, дякую за гру. Твоя Русалонька.', en:'Stas, thanks for playing. Your Rusalka.'}},
+ ];
+ function chapterBeats() {
+-  const beats = currentChapter().beats.filter(beat => !newGamePlus || !ngPlusSkippedBeats.has(beat.id));
++  const beats = currentChapter().beats;
+   if (!testerEdition || currentChapter().id !== 'upyr') return beats;
+   return beats.flatMap(beat => beat.id === 'upyr-elder' ? [beat, ...testerReward] : [beat]);
+ }
+@@ -132,7 +131,7 @@
+   }});
+ }
+ 
+-function shell({ menu = playerMode } = {}) {
++function shell({ menu = playerMode, library = false, libraryId, libraryEarly } = {}) {
+   document.documentElement.lang = language;
+   document.body.classList.toggle('player-mode',playerMode);
+   document.title = t('Невідспівані — майстерня сцен','The Unmourned — scene workshop');
+@@ -154,7 +153,7 @@
+   app.querySelectorAll('.music-review audio').forEach(player=>player.addEventListener('play',()=>{app.querySelectorAll('.music-review audio').forEach(other=>{if(other!==player)other.pause();});audio.setMuted(true).then(updateSoundButton);}));
+   mountDebugControls();
+   updateSoundButton();
+-  if(menu)renderMenu();else renderBeat();
++  if(library)renderLibrary(libraryId, libraryEarly);else if(menu)renderMenu();else renderBeat();
+ }
+ function updateSoundButton() {
+   const enabled=soundStarted&&!audio.muted,button=app.querySelector('[data-action="audio"]');
+@@ -287,8 +286,7 @@
+   if(visual==='rusalka-dive')audio.sound('dive');
+   let text=translated(beat.text);
+   if(quizRetry&&beat.id==='mountain-show-call')text=t('О, готовий зіграти знову?','Oh, ready to play again?');
+-  if(newGamePlus && ['movement-welcome','smith-boast','rusalka-ready','mountain-riddles-intro','lucky-gift-praise','mountain-heal'].includes(beat.id))text=translated(NG_PLUS_DIALOGUES[beat.speaker])||text;
+-  if(beat.action==='approach-blud'){startFreeMap('clearing',[{id:'blud',selector:'.blud-map',...CLEARING_BLUD,label:names('blud')}],newGamePlus?CLEARING_HERO:CLEARING_MANIVETS,()=>{busy=false;transitionTo(nextBeat);});return;}
++  if(beat.action==='approach-blud'){startFreeMap('clearing',[{id:'blud',selector:'.blud-map',...CLEARING_BLUD,label:names('blud')}],CLEARING_MANIVETS,()=>{busy=false;transitionTo(nextBeat);});return;}
+   if(beat.action==='approach-manivets'){startFreeMap('clearing',[{id:'manivets',selector:'.manivets-map',...CLEARING_MANIVETS,label:names('manivets')}],CLEARING_TRAINING_POST,()=>{busy=false;transitionTo(nextBeat);});return;}
+   if(beat.action==='thaw-and-ascend'){startMountainThaw();return;}
+   if(beat.action==='approach-garden-midpoint'){startGardenEntry();return;}
+@@ -313,7 +311,6 @@
+     if(beatIndex<chapterBeats().length-1)beatIndex++;
+     else {
+       chapterIndex=Math.min(CHAPTERS.length-1,chapterIndex+1);beatIndex=0;
+-      while(newGamePlus && ['tutorial','manivets','river','smith'].includes(currentChapter().id))chapterIndex++;
+     }
+     await renderBeat();
+     if(leavingIntro&&!reducedMotion&&mode==='scene')app.querySelector('.scene-stage').classList.add('scene-enter');
+@@ -420,7 +417,7 @@
+     battle=mountSceneBattle(stage.firstElementChild,{enemy:beat.enemy,language,unlocks,spriteMode,shieldArt:useApprovedShield ? APPROVED_CHARACTER_ART.luckyGuard : PREVIOUS_LUCKY_GUARD,onSound:type=>audio.sound(type),onVictory:()=>{defeatedEnemies.add(beat.enemy);busy=false;nextBeat();},onDefeat:()=>returnFromDefeat(beat.enemy)});setBattleDebugEnabled(true);return;
+   }
+   if(beat.action==='approach-smith'){startNPCApproach(translated(beat.text),true);return;}
+-  if(beat.action==='riddles'&&!newGamePlus){startRiddles();return;}
++  if(beat.action==='riddles'){startRiddles();return;}
+   if(['movement','approach'].includes(beat.action)){startMovement(beat.action==='approach');return;}
+   nextBeat();
+ }
+@@ -476,39 +473,66 @@
+   approachedNPCs.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];
+   restoreEarlierVictories(index);
+   // Direct review includes the equipment earned in preceding story chapters.
+-  if(!newGamePlus)unlocks=chapterEquipment(index);
++  unlocks=chapterEquipment(index);
+   renderBeat();
+ }
+ function renderMenu() {
+   cleanup();mode='menu';audio.setMode('title');const stage=app.querySelector('.scene-stage');stage.className='scene-stage';
+   stage.setAttribute('aria-busy','false');
+-  stage.innerHTML=`<div class="star-title-background"></div><small class="title-release-label">Beta 3</small><div class="preview-title-menu"><h2>${t('Невідспівані','The Unmourned')}</h2><p>${t('Прах над Десною','Ashes over the Desna')}</p><div class="title-menu-options"><button data-menu="start">${t('Почати гру','Start game')} <span>→</span></button><button data-menu="plus" aria-disabled="${!completed}">${t('Нова гра+','New Game+')} <span>${completed?'→':'♙'}</span></button><button data-menu="library" aria-disabled="${!completed}">${t('Бібліотека','Library')} <span>${completed?'→':'♙'}</span></button></div><p class="menu-hint" aria-live="polite">${completed?t('Доступ відкрито після проходження.','Unlocked after completing the journey.'):t('Нова гра+ та бібліотека відкриються після проходження.','New Game+ and the Library unlock after completion.')}</p></div>`;
++  stage.innerHTML=`<div class="star-title-background"></div><small class="title-release-label">Beta 3</small><div class="preview-title-menu"><h2>${t('Невідспівані','The Unmourned')}</h2><p>${t('Прах над Десною','Ashes over the Desna')}</p><div class="title-menu-options"><button data-menu="start">${t('Почати гру','Start game')} <span>→</span></button><button data-menu="library" aria-disabled="${!completed}">${t('Бібліотека','Library')} <span>${completed?'→':'♙'}</span></button></div><p class="menu-hint" aria-live="polite">${completed?t('Доступ відкрито після проходження.','Unlocked after completing the journey.'):t('Бібліотека відкриється після проходження.','The library opens after you complete the game.')}</p></div>`;
+   titleBackground=mountStarTitleBackground(stage.querySelector('.star-title-background'),{visibilityHost:stage});
+   stage.querySelectorAll('[aria-disabled="true"]').forEach(button=>{button.title=t('Ця опція стане доступна після проходження гри.','This option becomes available after completing the game.');button.addEventListener('focus',()=>stage.querySelector('.menu-hint').textContent=button.title);});
+   stage.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',()=>{
+     if(button.getAttribute('aria-disabled')==='true'){stage.querySelector('.menu-hint').textContent=button.title;return;}
+     if(button.dataset.menu==='library'){renderLibrary();return;}
+-    newGamePlus=button.dataset.menu==='plus';riddlesSolved=0;quizRetry=false;rockHintSeen=false;unlocks=newGamePlus?{lucky:true,tail:true,heal:true,weight:true,charm:true}:{lucky:false,tail:false,heal:false,weight:false,charm:false};approachedNPCs.clear();defeatedEnemies.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];chapterIndex=newGamePlus?CHAPTERS.findIndex(chapter=>chapter.id==='lucky-gift'):0;restoreEarlierVictories(chapterIndex);beatIndex=0;renderBeat();
++    riddlesSolved=0;quizRetry=false;rockHintSeen=false;unlocks=chapterEquipment(0);approachedNPCs.clear();defeatedEnemies.clear();for(const key of Object.keys(mapPositions))delete mapPositions[key];chapterIndex=0;restoreEarlierVictories(chapterIndex);beatIndex=0;renderBeat();
+   }));
+ }
+-function libraryArt(id, early=false) {
+-  const files={hero:'battle/hero-v1.png',lucky:early?'portraits/lucky-dialogue-v1.png':APPROVED_CHARACTER_ART.luckyGuard,blud:`scenes/designs/blud${early?'-early':''}.png`,rusalka:`scenes/designs/rusalka${early?'-early':''}.png`,upyr:early?APPROVED_CHARACTER_ART.upyrElder:APPROVED_CHARACTER_ART.upyr,smith:'scenes/designs/smith.png',manivets:APPROVED_CHARACTER_ART.manivets,vodianyk:APPROVED_CHARACTER_ART.vodianyk};
+-  if(early && ['hero','smith','lesovyk','apprentice'].includes(id))return `<img src="${sceneAsset('scenes/designs/cast-first.png')}" alt="${t('Перший ескіз персонажів','First character lineup')}">`;
+-  if(['lesovyk','apprentice'].includes(id))return `<div class="library-ally">${allyPortrait(id)}</div>`;
+-  if(files[id])return `<img src="${sceneAsset(files[id])}" alt="${names(id)}">`;
+-  if(id==='grandfather')return grandfather(early?0:2);
+-  return sheetSprite(id==='lesovyk'?'elder':id);
+-}
+-async function renderLibrary(id='hero',early=false) {
++function libraryArt(entry, early = false) {
++  const file = early ? LIBRARY_EARLY_ART[entry.id] : LIBRARY_PORTRAITS[entry.id];
++  if (file) {
++    const name = translated(entry.name);
++    const alt = early ? `${name} · ${libraryEarlyLabel(entry.id)}` : name;
++    return `<img src="${sceneAsset(file)}" alt="${esc(alt)}">`;
++  }
++  if (entry.id === 'grandfather') return grandfather(2);
++  return `<div class="library-ally">${allyPortrait(entry.id)}</div>`;
++}
++function libraryEarlyLabel(id) {
++  return id === 'grandfather' ? t('Перший ігровий образ', 'First in-game design') : t('Ранній ескіз', 'Early sketch');
++}
++async function renderLibrary(id = 'hero', early = false) {
+   cleanup();mode='loading';busy=true;sceneController=new AbortController();const signal=sceneController.signal;
+-  if(!await prepareStage('library',signal,()=>renderLibrary(id,early))||signal.aborted)return;
+-  mode='library';busy=false;const entry=LIBRARY_ENTRIES.find(item=>item.id===id)||LIBRARY_ENTRIES[0],stage=app.querySelector('.scene-stage');stage.className='scene-stage library-stage';
+-  stage.innerHTML=`<section class="scene-library"><div class="library-topline"><span>${t('БІБЛІОТЕКА','LIBRARY')}</span><button data-library-menu>← ${t('Меню','Menu')}</button></div><nav class="library-nav">${LIBRARY_ENTRIES.map(item=>`<button data-library-id="${item.id}" aria-current="${item.id===entry.id}">${esc(translated(item.name))}</button>`).join('')}</nav><div class="library-detail"><div class="library-art">${libraryArt(entry.id,early)}</div><div class="library-copy"><p class="section-kicker">${t('ІСТОРІЯ ОБРАЗУ','BEHIND THE CHARACTER')}</p><h2>${esc(translated(entry.name))}</h2><h3>${t('Фольклорне джерело','Folklore source')}</h3><p>${esc(translated(entry.folklore))}</p><h3>${t('Наша інтерпретація','Our interpretation')}</h3><p>${esc(translated(entry.adaptation))}</p>${entry.source?`<a href="${entry.source.url}" target="_blank" rel="noopener">${translated(entry.source.author)}, ${entry.source.year} · ${t('с.','pp.')} ${entry.source.pages} ↗</a>`:''}<button data-library-version>${early?t('Поточний образ','Current design'):t('Ранній образ / варіант','Early design / variant')}</button></div></div><details class="library-cast"><summary>${t('Перші ескізи персонажів','First character sketches')}</summary><img src="${sceneAsset('scenes/designs/cast-first.png')}" alt="${t('Перший склад персонажів на лінійованому тлі','First character lineup on a ruled background')}"><img src="${sceneAsset('scenes/designs/cast-full.png')}" alt="${t('Розширений склад персонажів','Expanded character lineup')}"></details><p class="library-source">${esc(translated(FOLKLORE_SOURCE.context))}</p></section>`;
+-  const versionButton=stage.querySelector('[data-library-version]');
+-  versionButton.hidden=entry.hasVariant===false;
+-  if(entry.id==='upyr')versionButton.textContent=early?t('Після перетворення','Revealed form'):t('Подоба старця','Elder disguise');
+-  if(entry.id==='lucky')versionButton.textContent=early?t('Суперблок','Superblock'):t('Портрет Лакі','Lucky’s portrait');
+-  stage.querySelector('[data-library-menu]').addEventListener('click',renderMenu);versionButton.addEventListener('click',()=>renderLibrary(entry.id,!early));stage.querySelectorAll('[data-library-id]').forEach(button=>button.addEventListener('click',()=>renderLibrary(button.dataset.libraryId)));
++  if(!await prepareStage('library',signal,()=>renderLibrary(id, early))||signal.aborted)return;
++  mode='library';busy=false;
++  const entry = LIBRARY_ENTRIES.find(item => item.id === id) || LIBRARY_ENTRIES[0];
++  const stage = app.querySelector('.scene-stage');
++  stage.className = 'scene-stage library-stage';
++  const versionLabel = () => early ? t('Поточний образ', 'Current design') : libraryEarlyLabel(entry.id);
++  const versionControl = LIBRARY_EARLY_ART[entry.id]
++    ? `<button type="button" aria-controls="library-portrait" data-library-version>${versionLabel()}</button>`
++    : `<p>${t('Збережено лише цей образ.', 'This is the only preserved design.')}</p>`;
++  stage.innerHTML = `<section class="scene-library">
++    <div class="library-topline"><span>${t('БІБЛІОТЕКА','LIBRARY')}</span><button data-library-menu>← ${t('Меню','Menu')}</button></div>
++    <nav class="library-nav">${LIBRARY_ENTRIES.map(item => `<button data-library-id="${item.id}" aria-current="${item.id === entry.id}">${esc(translated(item.name))}</button>`).join('')}</nav>
++    <div class="library-detail">
++      <figure class="library-figure"><div class="library-art" id="library-portrait" data-early="${early}" aria-live="polite">${libraryArt(entry, early)}</div><figcaption>${versionControl}</figcaption></figure>
++      <div class="library-copy"><p class="section-kicker">${t('ІСТОРІЯ ОБРАЗУ','BEHIND THE CHARACTER')}</p><h2>${esc(translated(entry.name))}</h2>
++        <h3>${t('Фольклорне джерело','Folklore source')}</h3><p>${esc(translated(entry.folklore))}</p>
++        <h3>${t('Наша інтерпретація','Our interpretation')}</h3><p>${esc(translated(entry.adaptation))}</p>
++        ${entry.source ? `<a href="${entry.source.url}" target="_blank" rel="noopener">${translated(entry.source.author)}, ${entry.source.year} · ${t('с.','pp.')} ${entry.source.pages} ↗</a>` : ''}
++      </div>
++    </div><p class="library-source">${esc(translated(FOLKLORE_SOURCE.context))}</p></section>`;
++  const portrait = stage.querySelector('.library-art');
++  const versionButton = stage.querySelector('[data-library-version]');
++  versionButton?.addEventListener('click', () => {
++    early = !early;
++    portrait.dataset.early = String(early);
++    portrait.innerHTML = libraryArt(entry, early);
++    versionButton.textContent = versionLabel();
++  });
++  stage.querySelector('[data-library-menu]').addEventListener('click', renderMenu);
++  stage.querySelectorAll('[data-library-id]').forEach(button => button.addEventListener('click', () => renderLibrary(button.dataset.libraryId)));
+ }
+ app.addEventListener('click',event=>{
+   if(!event.target.closest('[data-action=audio],.music-review'))unlockSound();
+@@ -525,7 +549,13 @@
+   if(action==='previous'&&beatIndex>0){cleanup();beatIndex--;renderBeat();}
+   if(action==='replay'){cleanup();approachedNPCs.clear();beatIndex=0;if(currentChapter().id==='mountain'){riddlesSolved=0;quizRetry=false;}renderBeat();}
+   if(action==='menu')renderMenu();
+-  if(action==='language'){const wasMenu=mode==='menu';cleanup();language=language==='uk'?'en':'uk';shell({menu:wasMenu});}
++  if(action==='language'){
++    const menu = mode === 'menu', library = mode === 'library';
++    const libraryId = app.querySelector('.library-nav [aria-current="true"]')?.dataset.libraryId;
++    const libraryEarly = app.querySelector('.library-art')?.dataset.early === 'true';
++    cleanup();language=language==='uk'?'en':'uk';
++    shell({menu, library, libraryId, libraryEarly});
++  }
+   if(action==='audio'){app.querySelectorAll('.music-review audio').forEach(player=>player.pause());const shouldMute=soundStarted&&!audio.muted;soundStarted=true;audio.setMuted(shouldMute).then(updateSoundButton);}
+ });
+ function unlockSound(){if(!soundStarted){soundStarted=true;audio.unlock().then(updateSoundButton);}}
+@@ -533,4 +563,4 @@
+   if(['Space','Enter','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)&&!event.repeat&&mode==='scene'&&!busy&&!event.target.closest('select,input,textarea,a')&&(!event.target.closest('button')||event.target.closest('.dialogue-advance'))){event.preventDefault();unlockSound();advance();}
+ });
+ window.addEventListener('pagehide',()=>{cleanup();audio.destroy();});
+-shell({menu:playerMode && query.get('start') !== '1'});
++shell({menu:playerMode && query.get('start') !== '1', library:query.get('view')==='library' && (completed || !playerMode)});
+diff --git a/src/star-title-background.css b/src/star-title-background.css
+--- a/src/star-title-background.css
++++ b/src/star-title-background.css
+@@ -4,7 +4,7 @@
+   inset:0;
+   overflow:hidden;
+   pointer-events:none;
+-  background:#07101d url('/assets/scenes/vn-v1/star-slayers.png') center bottom / cover no-repeat;
++  background:#07101d;
+ }
+ .title-release-label {
+   position:absolute;
+@@ -20,10 +20,6 @@
+   text-transform:uppercase;
+   text-shadow:0 1px 5px #000;
+   pointer-events:none;
+-}
+-.star-title-background[data-format="portrait"],
+-.start-screen .start-screen__art.star-title-background[data-format="portrait"] {
+-  background-image:url('/assets/scenes/vn-v1/star-slayers.png');
+ }
+ .star-title-background__poster,
+ .star-title-background__video {
+diff --git a/src/star-title-background.js b/src/star-title-background.js
+--- a/src/star-title-background.js
++++ b/src/star-title-background.js
+@@ -1,18 +1,23 @@
+ import './star-title-background.css';
+ import { VN_ART } from './content/vn-art.js';
+ 
+-// Selected Slayers-era still. Previous movie/posters remain in the asset archive.
+ export function mountStarTitleBackground(host, { visibilityHost = host.parentElement, presentationHost = visibilityHost } = {}) {
++  const assetBase = `${import.meta.env.BASE_URL}assets/`;
++  const picture = document.createElement('picture');
++  const portrait = document.createElement('source');
++  portrait.media = '(max-aspect-ratio: 4/5)';
++  portrait.srcset = assetBase + VN_ART.titlePortrait;
+   const poster = document.createElement('img');
+   poster.className = 'star-title-background__poster';
+   poster.alt = '';
+   poster.decoding = 'async';
+   poster.fetchPriority = 'high';
+-  poster.src = `${import.meta.env.BASE_URL}assets/${VN_ART.title}`;
++  picture.append(portrait, poster);
++  poster.src = assetBase + VN_ART.title;
+   host.classList.add('star-title-background');
+   host.setAttribute('aria-hidden', 'true');
+   presentationHost?.classList.add('star-title-screen');
+-  host.replaceChildren(poster);
++  host.replaceChildren(picture);
+   return {
+     destroy() {
+       host.replaceChildren();
+diff --git a/src/title-screen.js b/src/title-screen.js
+--- a/src/title-screen.js
++++ b/src/title-screen.js
+@@ -16,6 +16,15 @@
+   const subtitle = language === "en" ? "Ashes over the Desna" : "Прах над Десною";
+   host.querySelector(".start-screen__subtitle").textContent = subtitle;
+   host.querySelector(".start-screen__variants").setAttribute("aria-label", language === "en" ? "Game title variant" : "Варіант назви гри");
++  try {
++    if (localStorage.getItem('desna.campaign.completed.v3') === 'true') {
++      const library = document.createElement('a');
++      library.className = 'start-screen__library';
++      library.href = `./play.html?view=library&lang=${language}`;
++      library.textContent = language === 'en' ? 'Library' : 'Бібліотека';
++      host.querySelector('#start-button').after(library);
++    }
++  } catch { /* storage can be unavailable in private browsing */ }
+   const heading = host.querySelector("#game-title");
+   const buttons = [...host.querySelectorAll("[data-title-option]")];
+   const controller = new AbortController();
+diff --git a/src/title-screen.css b/src/title-screen.css
+--- a/src/title-screen.css
++++ b/src/title-screen.css
+@@ -211,3 +211,14 @@
+ @media (prefers-reduced-motion: reduce) {
+   .start-screen__start { transition: none; }
+ }
++
++.start-screen__library {
++  display: block;
++  width: fit-content;
++  margin: 8px auto 0;
++  padding: 8px 18px;
++  background: #10191ce6;
++  color: #eee7d8;
++  font: 500 1rem "Desna Roboto Condensed", sans-serif;
++  text-underline-offset: 3px;
++}
