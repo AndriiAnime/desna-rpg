@@ -137,7 +137,7 @@ diff --git a/src/content/vn-art.js b/src/content/vn-art.js
    barrierBreak: 'scenes/beta3/barrier-break.webp',
 -  endingSunrise: 'scenes/beta3/ending-sunrise.webp',
 +  endingSunrise: 'scenes/beta3/credits-v2/sunrise.webp',
-+  creditsProposal: 'scenes/beta3/credits-v2/proposal.webp',
++  creditsProposal: 'scenes/beta3/credits-v2/proposal-v2.webp',
 +  creditsBaseball: 'scenes/beta3/credits-v2/baseball.webp',
 +  creditsSequel: 'scenes/beta3/credits-v2/sequel.webp',
    upyrMap: 'scenes/beta3/upyr-map.webp',
